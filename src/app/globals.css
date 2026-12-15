@@ -8,8 +8,6 @@
   summary::-webkit-details-marker { display: none; }
 }
 @layer components {
-  .wrap { @apply mx-auto w-[90%] max-w-6xl; }
-  .button { @apply inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white; }
   .eyebrow { @apply text-xs font-bold tracking-[.16em] text-teal-700 uppercase; }
   .hero {
     background: radial-gradient(ellipse at 83% 65%, #c4f3e8, transparent 49%), #f7faf9;
