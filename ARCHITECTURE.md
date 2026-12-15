@@ -20,3 +20,23 @@ The src/config directory is the single home for public site settings, landing co
 Claude’s reference informed the UI primitives in src/components/ui. Use Link with buttonClasses for destinations and Button for actions. Input, TextArea and Select require a unique id and label. Each control combines external description IDs with its hint and error. Reserve the corresponding -hint and -error IDs for that field.
 
 Future workload schemas belong in src/validation, calculation rules in src/domain and credential access in src/server. The blank sender and site URL settings are reserved for server-generated mail and links. No environment variable enforces a spend limit.
+
+## Phase 2 workload entry
+
+```text
+Provider pages -> reviewed static catalogue -> filtered model menu + price panel
+                                                     |
+Browser draft <-> editor -> strict number parsing -> Zod collection -> review
+                                                      |
+                                      future server revalidation -> cost engine
+```
+
+Next.js keeps the shell static and isolates interactive editing behind a client boundary. React’s browser() and Suspense defer draft initialization until browser APIs exist. No initial save effect races the restore. Tailwind and shared fields keep focus and error presentation consistent. Zod supplies runtime checks for data that TypeScript cannot trust.
+
+- src/domain/catalogue/types.ts defines prices, conditions and capability status. data.ts holds USD per million tokens, prompt bands and time windows. index.ts exposes lookups. quality.ts records independent task fit with missing evidence as the default. Provider IDs and model IDs are separate. Never replace a missing rate with zero.
+- src/domain/workload.ts supplies the task and quality vocabulary. src/validation/workload.ts separates incomplete Draft strings from Workload and Workloads inferred from strict numeric schemas. The future server must parse again. The UI-only example flag never reaches the domain record.
+- src/components/calculator owns the editor, local storage, card, prices and summary. Stable UUID keys retain focus. Mutations update React state and synchronously write the bounded draft. Reset removes only tokenwise:workloads:v1. The schema checks the envelope version and line shapes before restoring. A draft may be empty or incomplete. Review requires at least one valid line.
+- Each line needs a UUID, compatible provider/model, task, quality, positive safe integer monthly requests, nonnegative integer token counts with a positive total, and two percentages in [0,100]. A positive prefix needs input. Check combined context and any published separate input/output limits. Average token counts cannot guarantee every request fits.
+- Engineering limits bound browser work and accidental input. At most 20 lines, 60 characters per optional label, 24 characters per numeric editor and six decimal places for percentages. A 50,000-character storage guard rejects oversized JSON before parsing. Names are plain text and common contact or key patterns are rejected. This heuristic cannot identify arbitrary private content. Use non-sensitive labels only. Storage is unencrypted and shared by same-origin tabs, with the last edit winning.
+
+A successful review validates usage, not priceability. A future engine must refuse missing rates, require timing assumptions where needed and exclude unsubstantiated quality changes. No LLM, report persistence or financial arithmetic runs here.

@@ -1,1 +1,1 @@
-Reserved for deterministic workload and savings rules. Keep this layer independent of React and external services.
+The catalogue and task vocabulary are framework-independent. Keep future deterministic cost calculations separate from React, browser storage and external services.

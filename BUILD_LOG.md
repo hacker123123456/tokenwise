@@ -13,3 +13,11 @@ TODO Confirm Phase 2 scope before starting workload entry.
 ### Phase 1.5 follow-up — 2026-12-15
 
 Compared both implementations and integrated shared UI controls, responsive navigation, the fictional company disclosure and centralized content. Retained the illustrative preview and original test. Added a favicon and expanded coverage to 12 passing tests. Verified lint, type-checking, production build and local Chrome navigation at four widths.
+
+### Phase 2 follow-up — 2026-12-15
+
+Read the Credex PDF and provider documentation. Implemented the six-provider catalogue, task evidence, manual workload cards, local drafts, validation and review. Recorded 18 public price entries and one enterprise entry without a public quote. DeepSeek lists only two current text endpoints, so its middle tier remains a coverage gap. Treated old aliases as the same service. Kept uncertain cache and batch prices unknown. Verified 48 tests, lint, type-checking, production build and five Chrome viewport widths. No cost engine or AI intake was built.
+
+### Phase 2.1 follow-up — 2026-12-15
+
+Added direct Edit, Duplicate and Delete actions on review cards, plus Add workload, Back to workloads and confirmed Reset all. Adjusted keyboard focus after actions and narrowed the heading outline. Verified 50 tests, lint, strict type-checking, production build and Chrome at five widths. Confirmed the remaining drafts survive deletion and reload.

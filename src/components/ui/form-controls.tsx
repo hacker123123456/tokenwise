@@ -39,7 +39,7 @@ function controlProps(
       "aria-invalid": error ? true : props["aria-invalid"],
       "aria-describedby": [...new Set(ids)].join(" ") || undefined,
       className: cn(
-        "block w-full rounded-lg border border-slate-500 bg-white px-3 py-2 placeholder:text-slate-500",
+        "block min-h-11 w-full min-w-0 rounded-lg border border-slate-500 bg-white px-3 py-2 placeholder:text-slate-500",
         "disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 aria-invalid:border-red-700",
         className,
       ),

@@ -17,3 +17,17 @@ Compared the clean 1380eb1 foundation with the matching Claude project under ~/D
 Adapted Claude’s class helper, UI patterns, navigation disclosure, footer, typed copy and test ideas. Added loading behavior, Select, error associations and keyboard dismissal. Kept the original logo, headline, illustrative chart, required FAQs, placeholders and root tests. A Chrome check exposed a missing favicon, so the application now serves a layered SVG icon.
 
 Skipped the alternative ledger and claims about working AI and reports because they would remove the numerical example or overstate functionality. Kept strict TypeScript, PostCSS, CI and the lockfile. The reference’s different CSS loader, ESLint 10 and Vitest 3 offered no required capability. Kept server settings private and deferred public Supabase settings until a browser client is justified.
+
+## Phase 2 — 2026-12-15
+
+Read the eight-page Credex brief from Downloads before changes. The PDF asks for three tiers within every provider. DeepSeek’s price table lists two current endpoints. Counted separate endpoints only. Selected Groq as the hosted open-weight provider. A public rate was unavailable for Llama 8B, so the catalogue also includes two priced GPT-OSS models and explicitly labels the Qwen preview.
+
+Promoted already installed Zod 4.6.7 to a direct runtime dependency. Offline npm lacked registry metadata. The approved install retained existing locked versions. The editor keeps raw number strings to support deletion and incomplete edits. Conversion accepts explicit decimal syntax only. A single UI state update persists each edit after restoration. Browser tests checked live focus and reload behavior.
+
+Accepted the AI-assisted suggestion to separate pricing bands and task evidence. Corrected the initial catalogue draft after checking Mistral’s model ID and the batch example for Ministral. Rejected assigning a universal batch discount and using a model's marketing tier as a quality score. Different Mistral pricing snapshots disagreed about cached rates. Used the direct table and left uncertain rates unset. No provider API requests were made with credentials.
+
+## Phase 2.1 — 2026-12-15
+
+The editor already supported individual removal. The UX gap was that users had to leave review to manage entries. Review now derives its validated lines from the current draft. The editor owns edit, invalid and review modes, and both views share append, duplicate, remove, reset and persistence behavior. No changes to the draft format or validation rules.
+
+Add and duplicate take focus to the new name field. Edit targets the selected UUID. Back to workloads targets the first entry. A deletion keeps the next available review card in reach by focusing its Edit button, falling back to the previous card at the end. Removing the last entry persists an empty list and focuses Add workload. Confirmed Reset all clears storage and starts a fresh blank line. The review heading keeps programmatic focus with a compact, text-width keyboard outline.

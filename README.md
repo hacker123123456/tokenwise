@@ -8,11 +8,29 @@ Meterline’s free LLM cost optimizer for the Credex Web Development Intern Roun
 
 Tested with Node 26.13.0 and npm 11.20.0. Run `npm ci` and `npm run dev`, then open http://localhost:3000. No environment variables are required. Use `npm run build` followed by `npm start` for production mode.
 
-## Phase 1
+## Phase 2 · Current functionality
 
-The landing page shows a fictional comparison. /calculator and /report/demo are placeholders. No database, AI calls or savings calculations are active.
+TokenWise helps developers, founders and engineering leads describe LLM usage and check public text API rates. Open /calculator, load the labelled example or enter your own workloads, then select Review workloads. Drafts stay in local browser storage. Use non-sensitive labels and reset the draft on shared devices.
 
-See [architecture](ARCHITECTURE.md) and [verification](TESTS.md). TODO Add workload entry after Phase 2 approval.
+The catalogue covers six providers with 18 priced models and one enterprise-only model. See [pricing conditions](PRICING_SOURCES.md), [task evidence](MODEL_TIERS.md), [architecture](ARCHITECTURE.md) and [verification](TESTS.md). DeepSeek has two distinct endpoints. Qwen on Groq is a preview. Some output limits and optional prices are unknown. No savings, AI intake, API calls, email or real reports yet.
+
+Routes live in src/app, shared and calculator components in src/components, content in src/config, catalogue and vocabularies in src/domain, runtime schemas in src/validation and Vitest files in tests. src/server is reserved for future integrations.
+
+## Decisions
+
+1. Static rate snapshots allow review without keys but require manual freshness checks.
+2. Tagged bands preserve provider thresholds at the cost of more catalogue fields.
+3. Raw input strings permit editing blanks and need a strict parsing step.
+4. Local storage avoids a backend but shares drafts across tabs on the same origin.
+5. Unrated task pairs prevent unsupported assumptions and reduce future comparison coverage.
+
+TODO Add the deployed URL, deployment instructions, screenshots and demo video at release.
+
+## Phase 1 history
+
+The landing page shows a fictional comparison. At launch, /calculator and /report/demo were placeholders. No database, AI calls or savings calculations are active.
+
+See [architecture](ARCHITECTURE.md) and [verification](TESTS.md).
 
 ## Phase 1.5
 
