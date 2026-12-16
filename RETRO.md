@@ -17,3 +17,9 @@ ChatGPT was the conversation interface. The existing UI primitives came from the
 A concrete correction was the first catalogue draft’s Mistral Large identifier. The model page showed several strings together. Cross-checking the documented API identifier led to mistral-large-4-0. A second check showed why a missing cached-input price cannot be treated as free usage. Two versions of Mistral’s pricing information disagreed about smaller models. The catalogue records uncertainty and points to the official table.
 
 These were AI-assisted checks. No independent human price audit, user studies or benchmark runs are claimed. TODO The project owner should check alias resolution, spot-check official prices and test representative workloads before endorsing any model substitutions. The five final retrospective answers remain pending until there is real experience with later phases.
+
+## 2026-12-16 · Review of Claude’s Phase 2 work
+
+Claude’s independent version highlighted two risks in the original flow. A user could delete a populated card in one click, and loading a sample into a busy form gave no explicit choice about existing entries. Codex adapted these interactions while retaining the original storage and pricing safeguards.
+
+The first browser pass caught a real keyboard issue. Escape dismissed the dialog before focus returned to the trigger. Closing the native dialog explicitly before clearing React state restored focus. This finding justified keeping a runnable browser test alongside the rendering and storage tests. No human usability study was conducted.

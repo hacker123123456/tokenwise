@@ -21,3 +21,10 @@ Read the Credex PDF and provider documentation. Implemented the six-provider cat
 ### Phase 2.1 follow-up — 2026-12-15
 
 Added direct Edit, Duplicate and Delete actions on review cards, plus Add workload, Back to workloads and confirmed Reset all. Adjusted keyboard focus after actions and narrowed the heading outline. Verified 50 tests, lint, strict type-checking, production build and Chrome at five widths. Confirmed the remaining drafts survive deletion and reload.
+
+## Day 2 — 2026-12-16
+**Hours worked:** TODO Record actual hours.
+**Shipped today:** Integrated Claude’s example choices and confirmation flows with the existing calculator. Added storage regressions and a portable Playwright script. All 53 Vitest cases, lint, type-check, production build and Chrome checks at five widths passed.
+**Learned:** Closing the dialog before clearing React state lets Escape restore keyboard focus to the opening control.
+**Stuck on:** No remaining local integration blocker. The documented catalogue coverage gaps remain.
+**Tomorrow:** TODO Confirm the next scope before beginning cost calculations.

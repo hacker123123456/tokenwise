@@ -1,0 +1,202 @@
+"""Run after npm run build. Requires Python Playwright and Chromium or PW_CHANNEL."""
+import json
+import os
+import re
+import socket
+import subprocess
+import time
+from contextlib import contextmanager
+from pathlib import Path
+from urllib.error import URLError
+from urllib.request import urlopen
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+KEY = "tokenwise:workloads:v1"
+SIZES = [(375, 812), (393, 852), (768, 1024), (1024, 768), (1440, 900)]
+
+
+@contextmanager
+def production_server():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        host, port = sock.getsockname()
+    url = f"http://{host}:{port}"
+    with subprocess.Popen(["node", "node_modules/next/dist/bin/next", "start",
+                           "-H", host, "-p", str(port)], cwd=ROOT) as server:
+        try:
+            for _ in range(100):
+                if server.poll() is not None:
+                    raise RuntimeError("Next.js exited before startup")
+                try:
+                    with urlopen(url, timeout=1):
+                        break
+                except URLError:
+                    time.sleep(0.1)
+            else:
+                raise TimeoutError("Next.js did not start")
+            yield url
+        finally:
+            server.terminate()
+
+
+def button(scope, name):
+    return scope.get_by_role("button", name=name, exact=True)
+
+
+def fits(page):
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.viewport_size
+
+
+def saved(page):
+    return page.evaluate("key => JSON.parse(localStorage.getItem(key))", KEY)
+
+
+def exercise(page, url):
+    page.goto(url)
+    fits(page)
+    page.get_by_role("main").get_by_role("link", name="Enter workloads").click()
+    groups = page.get_by_role("group")
+    expect(groups).to_have_count(1)
+    fits(page)
+    button(page, "Review workloads").click()
+    provider = page.get_by_label("Current provider")
+    expect(provider).to_be_focused()
+    expect(provider).to_have_attribute("aria-invalid", "true")
+    provider.select_option(index=1)
+    model = page.get_by_label("Current model")
+    provider.press("Tab")
+    expect(model).to_be_focused()
+    model.select_option(index=1)
+    expect(page.get_by_role("complementary")).to_be_visible()
+    fits(page)
+    provider.select_option(index=2)
+    expect(model).to_have_value("")
+    name = page.get_by_label("Workload name")
+    name.press_sequentially("Keep me")
+    expect(name).to_be_focused()
+    before = saved(page)
+    load = button(page, "Load example")
+    load.click()
+    dialog = page.get_by_role("alertdialog")
+    cancel = button(dialog, "Cancel")
+    expect(cancel).to_be_focused()
+    expect(dialog).to_have_accessible_name("Load example workload?")
+    fits(page)
+    page.keyboard.press("Tab")
+    expect(button(dialog, "Append example")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(load).to_be_focused()
+    assert saved(page) == before
+    load.click()
+    button(dialog, "Append example").click()
+    expect(groups).to_have_count(2)
+    assert saved(page)["lines"][0] == before["lines"][0]
+    button(page, "Remove Workload 1").click()
+    cancel.click()
+    expect(groups).to_have_count(2)
+    load.click()
+    button(dialog, "Replace all").click()
+    expect(groups).to_have_count(1)
+    expect(name).to_be_focused()
+    button(page, "Reset").click()
+    cancel.click()
+    original = saved(page)
+    assert original["lines"][0]["example"]
+    button(page, "Duplicate Workload 1").click()
+    expect(groups).to_have_count(2)
+    expect(name.last).to_be_focused()
+    name.last.fill("Second")
+    page.reload()
+    expect(name.last).to_have_value("Second")
+    button(page, "Review workloads").click()
+    expect(page.get_by_role("heading", name="Workload review")).to_be_focused()
+    fits(page)
+    page.get_by_role("button", name=re.compile("^Edit workload 2")).click()
+    expect(name.last).to_be_focused()
+    button(page, "Review workloads").click()
+    page.get_by_role("button", name=re.compile("^Duplicate workload 2")).click()
+    expect(groups).to_have_count(3)
+    expect(name.last).to_be_focused()
+    button(page, "Remove Workload 3").click()
+    button(dialog, "Delete workload").click()
+    expect(groups).to_have_count(2)
+    button(page, "Review workloads").click()
+    delete = page.get_by_role("button", name=re.compile("^Delete workload 2"))
+    delete.click()
+    cancel.click()
+    expect(delete).to_be_focused()
+    delete.click()
+    button(dialog, "Delete workload").click()
+    expect(page.locator("dl")).to_have_count(1)
+    assert saved(page) == original
+    button(page, "Reset all").click()
+    cancel.click()
+    assert saved(page) == original
+    page.get_by_role("button", name=re.compile("^Delete workload 1")).click()
+    button(dialog, "Delete workload").click()
+    expect(button(page, "Add workload")).to_be_focused()
+    page.reload()
+    expect(groups).to_have_count(0)
+    load.click()
+    expect(groups).to_have_count(1)
+    button(page, "Review workloads").click()
+    button(page, "Reset all").click()
+    button(dialog, "Reset all").click()
+    expect(name).to_have_value("")
+    assert saved(page) is None
+    button(page, "Add workload").click()
+    button(page, "Remove Workload 2").click()
+    expect(groups).to_have_count(1)
+    expect(dialog).to_have_count(0)
+
+
+def storage_and_limit(page, url):
+    page.goto(url + "/calculator")
+    load = button(page, "Load example")
+    expect(load).to_be_visible()
+    for raw in ("{bad", json.dumps({"version": 0, "lines": []})):
+        page.evaluate("([key, raw]) => localStorage.setItem(key, raw)", [KEY, raw])
+        page.reload()
+        expect(page.get_by_role("main").get_by_role("alert")).to_contain_text("incompatible")
+        assert page.evaluate("key => localStorage.getItem(key)", KEY) == raw
+    load.click()
+    for _ in range(19):
+        button(page, "Duplicate Workload 1").click()
+    expect(button(page, "Add workload")).to_be_disabled()
+    load.click()
+    dialog = page.get_by_role("alertdialog")
+    expect(button(dialog, "Append example")).to_be_disabled()
+    button(dialog, "Cancel").click()
+    assert len(saved(page)["lines"]) == 20
+    page.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw Error('blocked')}})")
+    page.reload()
+    expect(page.get_by_role("main").get_by_role("alert")).to_contain_text("unavailable")
+    load.click()
+    button(page, "Review workloads").click()
+    expect(page.locator("dl")).to_have_count(1)
+    expect(page.get_by_role("main").get_by_role("alert")).to_contain_text("saved")
+
+
+def main():
+    errors = []
+    with production_server() as url, sync_playwright() as playwright:
+        browser = playwright.chromium.launch(channel=os.getenv("PW_CHANNEL"))
+        for width, height in SIZES:
+            page = browser.new_page(viewport={"width": width, "height": height})
+            page.set_default_timeout(5000)
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on("console", lambda msg: errors.append(msg.text) if msg.type in ("error", "warning") else None)
+            exercise(page, url)
+            if width == 1024:
+                storage_and_limit(page, url)
+            page.close()
+            if errors:
+                raise RuntimeError(f"{width}px console errors/warnings: {errors}")
+            print(f"PASS {width}px", flush=True)
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()

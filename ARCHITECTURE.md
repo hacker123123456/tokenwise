@@ -40,3 +40,9 @@ Next.js keeps the shell static and isolates interactive editing behind a client 
 - Engineering limits bound browser work and accidental input. At most 20 lines, 60 characters per optional label, 24 characters per numeric editor and six decimal places for percentages. A 50,000-character storage guard rejects oversized JSON before parsing. Names are plain text and common contact or key patterns are rejected. This heuristic cannot identify arbitrary private content. Use non-sensitive labels only. Storage is unencrypted and shared by same-origin tabs, with the last edit winning.
 
 A successful review validates usage, not priceability. A future engine must refuse missing rates, require timing assumptions where needed and exclude unsubstantiated quality changes. No LLM, report persistence or financial arithmetic runs here.
+
+## Phase 2 integration · 2026-12-16
+
+Editor owns the draft shared by entry and review. A pending confirmation is transient UI state. The native dialog makes the underlying page inert and places Cancel first in keyboard order. Both views request the same remove and reset actions. Only confirmation invokes the existing mutation and persistence paths. Empty rows can be removed immediately.
+
+An empty collection or one untouched blank row accepts the example directly. Otherwise the user can append, explicitly replace all or cancel. At 20 lines append is disabled. The existing versioned storage envelope remains compatible. A read failure and an invalid record produce different warnings. Neither triggers a write or deletion during initialization. Subsequent edits replace an invalid record if storage is writable.

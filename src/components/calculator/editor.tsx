@@ -5,6 +5,7 @@ import { browser } from "react-dom";
 import { ArrowRight, Plus, RotateCcw } from "lucide-react";
 import { maxLines } from "@/domain/workload";
 import { newLine, review, type Draft } from "@/validation/workload";
+import { ConfirmDialog, type Confirmation } from "../ui/confirm-dialog";
 import { Button } from "../ui/button";
 import { WorkloadCard } from "./workload-card";
 import { Review } from "./review";
@@ -14,12 +15,17 @@ function focus(id: string) {
   requestAnimationFrame(() => document.getElementById(id)?.focus());
 }
 
+function isBlank(line: Draft) {
+  return Object.entries(line).every(([key, value]) => key === "id" || !value);
+}
+
 export function Editor() {
   use(browser());
   const [{ lines, warning }, setDraft] = useState(() => {
     const initial = restore();
     return { lines: initial.lines ?? [newLine()], warning: initial.warning };
   });
+  const [dialog, setDialog] = useState<Confirmation | null>(null);
   const [mode, setMode] = useState<"edit" | "invalid" | "review">("edit");
   const result = mode === "edit" ? undefined : review(lines);
   const issues = result?.error?.issues ?? [];
@@ -47,6 +53,17 @@ export function Editor() {
     append({ ...lines[index], id: crypto.randomUUID() }, index);
   }
 
+  function requestRemove(index: number) {
+    const line = lines[index];
+    if (isBlank(line)) return remove(index);
+    setDialog({
+      title: "Delete workload?",
+      description: `Remove workload ${index + 1}${line.name ? " (“" + line.name + "”)" : ""} from this draft? This cannot be undone.`,
+      confirmLabel: "Delete workload",
+      confirm: () => remove(index),
+    });
+  }
+
   function remove(index: number) {
     const next = lines.filter(item => item.id !== lines[index].id);
     update(next);
@@ -60,10 +77,35 @@ export function Editor() {
   }
 
   function reset() {
-    if (!window.confirm("Clear all workloads and the saved draft on this device?")) return;
-    const blank = newLine();
-    setDraft({ lines: [blank], warning: persist(null) });
-    edit(blank.id);
+    setDialog({
+      title: "Reset all workloads?",
+      description: "This clears every workload and the saved draft on this device.",
+      confirmLabel: "Reset all",
+      confirm: () => {
+        const blank = newLine();
+        setDraft({ lines: [blank], warning: persist(null) });
+        edit(blank.id);
+      },
+    });
+  }
+
+  function loadExample() {
+    function replace() {
+      const sample = newLine(true);
+      update([sample]);
+      edit(sample.id);
+    }
+
+    if (!lines.length || (lines.length === 1 && isBlank(lines[0]))) return replace();
+    setDialog({
+      title: "Load example workload?",
+      description: full
+        ? `You have reached the ${maxLines}-workload limit. Replace all will discard your current workloads.`
+        : "Append the example to keep your entries, or replace all workloads with the example.",
+      confirmLabel: "Replace all",
+      confirm: replace,
+      append: { disabled: full, run: () => append(newLine(true)) },
+    });
   }
 
   function submit(event: React.FormEvent) {
@@ -79,26 +121,18 @@ export function Editor() {
     }
   }
 
-  if (mode === "review" && result?.success) return (
+  const view = mode === "review" && result?.success ? (
     <Review lines={result.data} examples={new Set(lines.filter(line => line.example).map(line => line.id))}
-      warning={warning} edit={edit} duplicate={duplicate} remove={remove}
+      warning={warning} edit={edit} duplicate={duplicate} remove={requestRemove}
       add={() => append(newLine())} reset={reset} />
-  );
-
-  return (
+  ) : (
     <form noValidate onSubmit={submit} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span aria-live="polite" className="text-sm font-semibold text-teal-800">
           {lines.length} {lines.length === 1 ? "workload" : "workloads"} of {maxLines}
         </span>
         <div className="flex flex-wrap">
-          <Button variant="ghost" size="sm" className="min-h-11" disabled={full} onClick={() => {
-            const sample = newLine(true);
-            if (lines.length === 1 && Object.entries(lines[0]).every(([key, value]) => key === "id" || !value)) {
-              update([sample]);
-              focus(sample.id + "-name");
-            } else append(sample);
-          }}>Load example</Button>
+          <Button variant="ghost" size="sm" className="min-h-11" onClick={loadExample}>Load example</Button>
           <Button variant="ghost" size="sm" className="min-h-11" onClick={reset}>
             <RotateCcw aria-hidden size={15} />Reset
           </Button>
@@ -112,7 +146,7 @@ export function Editor() {
             .map(issue => [issue.path[1], issue.message]))}
           onChange={next => update(lines.map(item => item.id === line.id ? next : item))}
           duplicate={() => duplicate(index)}
-          remove={() => remove(index)} />
+          remove={() => requestRemove(index)} />
       ))}
       {issues.length > 0 && <p role="alert" className="text-red-800">Check the highlighted fields before reviewing.</p>}
       <div className="flex flex-wrap justify-between gap-4">
@@ -122,5 +156,12 @@ export function Editor() {
         <Button type="submit" disabled={!lines.length}>Review workloads <ArrowRight size={18} aria-hidden /></Button>
       </div>
     </form>
+  );
+
+  return (
+    <>
+      {view}
+      {dialog && <ConfirmDialog action={dialog} dismiss={() => setDialog(null)} />}
+    </>
   );
 }

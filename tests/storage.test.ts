@@ -53,3 +53,29 @@ it("refuses contact details in saved labels", () => {
   expect(persist([{ ...newLine(), name: "test@example.invalid" }], store)).toBeTruthy();
   expect(store.getItem(storageKey)).toBeNull();
 });
+
+it("keeps the empty state across reloads after deleting the last entry", () => {
+  const store = memory();
+  persist([newLine(true)], store);
+  expect(persist([], store)).toBe("");
+  expect(restore(store)).toEqual({ lines: [] });
+});
+
+it("distinguishes blocked reads from an incompatible or oversized save", () => {
+  const store = memory();
+  for (const raw of ["x".repeat(50001), JSON.stringify({ version: 2, lines: [] })]) {
+    store.setItem(storageKey, raw);
+    expect(restore(store).warning).toContain("incompatible");
+    expect(store.getItem(storageKey)).toBe(raw);
+  }
+  expect(restore({ ...store, getItem() { throw new Error("blocked"); } }).warning).toContain("unavailable");
+});
+
+it("preserves the previous draft when a save exceeds the browser quota", () => {
+  const store = memory();
+  const previous = [newLine(true)];
+  persist(previous, store);
+  const full = { ...store, setItem() { throw new Error("quota"); } };
+  expect(persist([newLine()], full)).toContain("older draft");
+  expect(restore(full).lines).toEqual(previous);
+});

@@ -49,3 +49,19 @@ No live model calls, price scraping in CI, cross-browser or screen-reader audit,
 All 50 tests in seven files passed with npm run test. tests/calculator.test.tsx now has five cases. Two new render tests cover distinct accessible action names on duplicate labels, review navigation, storage warnings and the 20-line limit. Run npm run test -- tests/calculator.test.tsx for this file. Lint, type-check, production build and git diff --check passed.
 
 A temporary headless Chrome script exercised the production build at 320, 390, 768, 1024 and 1440 CSS pixels. It repeated the editor checks above and verified Edit focus on the second card, duplicate identity and focus, unchanged remaining draft records after middle deletion, focus after deletion, Add focus, Back navigation, reset cancellation and confirmation, reload after first deletion and final deletion into the empty editor. It checked heading focus and width, horizontal overflow and console errors. All five widths passed with no observed console errors. A separate 20-line case verified that Add and Duplicate were disabled and re-enabled after deletion. Browser interaction checks remain outside CI.
+
+## 2026-12-16 · Phase 2 integration
+
+All 53 Vitest cases across seven files passed, including the prior 50. tests/storage.test.ts now has eight cases. The additions verify empty-list restoration, blocked versus incompatible or oversized reads, and preservation of a prior save on quota failure. Lint, type-check, production build and git diff --check passed.
+
+The separate Playwright suite in scripts/browser-verify.py adapts Claude’s browser scenarios. It runs an isolated local production server and exits on failed checks or observed browser errors and warnings. To run with Python Playwright and Chromium from the project root, use a virtual environment outside the repository.
+
+```sh
+npm run build
+python3 -m venv /tmp/tokenwise-browser
+/tmp/tokenwise-browser/bin/python -m pip install playwright
+/tmp/tokenwise-browser/bin/python -m playwright install chromium
+/tmp/tokenwise-browser/bin/python scripts/browser-verify.py
+```
+
+With Chrome already installed, skip the Chromium download and prefix the final command with PW_CHANNEL=chrome. The local run used that option and Playwright 1.66.0. Chrome passed at 375, 393, 768, 1024 and 1440 CSS pixels. Scenarios include landing navigation, overflow, invalid submission focus, provider changes, typing, dialog naming, keyboard focus and Escape, append/replace/cancel, duplication, review editing, individual deletion, last-row reload, reset and cancellation. The 1024 run also exercises malformed, incompatible and blocked storage plus the 20-line limit. No hydration or console errors or warnings were observed. These checks run outside npm test and CI. No other browser engine or assistive technology was tested.

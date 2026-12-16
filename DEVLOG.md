@@ -31,3 +31,11 @@ Accepted the AI-assisted suggestion to separate pricing bands and task evidence.
 The editor already supported individual removal. The UX gap was that users had to leave review to manage entries. Review now derives its validated lines from the current draft. The editor owns edit, invalid and review modes, and both views share append, duplicate, remove, reset and persistence behavior. No changes to the draft format or validation rules.
 
 Add and duplicate take focus to the new name field. Edit targets the selected UUID. Back to workloads targets the first entry. A deletion keeps the next available review card in reach by focusing its Edit button, falling back to the previous card at the end. Removing the last entry persists an empty list and focuses Add workload. Confirmed Reset all clears storage and starts a fresh blank line. The review heading keeps programmatic focus with a compact, text-width keyboard outline.
+
+## 2026-12-16 · Selective Phase 2 integration
+
+Compared Claude’s archive, patch and Playwright script with d9b75ba. Adopted the example choices, confirmation flows and browser interaction scenarios. Kept Codex’s single draft, review derivation, schema, storage key and explicit write path. A second reducer, new storage format and automatic deletion of incompatible records would increase migration risk. The native dialog supplies modal behavior without a custom Tab loop.
+
+Compared disputed Groq GPT-OSS text prices and Anthropic cache reads with the [Groq catalogue](https://console.groq.com/docs/models) and [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing) on 2026-12-16. Those rows supported the existing values. Claude’s proposed alternate model IDs, partial limits and tier assignments were left out. This was a targeted check, not a catalogue-wide refresh.
+
+Adapted browser-verify.py to locate the repository, launch a production server on a dynamically selected loopback port and select models by available options. Tab checks keyboard movement between selectors because ArrowDown alone did not select the first provider in local Chrome. Scoped storage alert assertions to main to exclude the Next.js route announcer.
