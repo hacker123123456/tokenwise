@@ -12,7 +12,8 @@ const model = z.enum(catalogue.map(item => item.id), { error: "Choose a supporte
 const task = z.enum(Object.keys(tasks) as (keyof typeof tasks)[], { error: "Choose a task." });
 const quality = z.enum(Object.keys(requirements) as (keyof typeof requirements)[], { error: "Choose a quality requirement." });
 const whole = z.number({ error: "Enter a whole number using digits." }).int("Enter a safe whole number.");
-const percentage = z.number({ error: "Enter a percentage with up to six decimal places." }).min(0, "Minimum 0%.").max(100, "Maximum 100%.");
+const percentage = z.number({ error: "Enter a percentage with up to six decimal places." }).min(0, "Minimum 0%.").max(100, "Maximum 100%.")
+  .refine(value => Number(value.toFixed(6)) === value, "Use up to six decimal places.");
 
 export const workloadSchema = z.strictObject({
   id, name, provider, model, task, quality,

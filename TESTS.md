@@ -65,3 +65,29 @@ python3 -m venv /tmp/tokenwise-browser
 ```
 
 With Chrome already installed, skip the Chromium download and prefix the final command with PW_CHANNEL=chrome. The local run used that option and Playwright 1.66.0. Chrome passed at 375, 393, 768, 1024 and 1440 CSS pixels. Scenarios include landing navigation, overflow, invalid submission focus, provider changes, typing, dialog naming, keyboard focus and Escape, append/replace/cancel, duplication, review editing, individual deletion, last-row reload, reset and cancellation. The 1024 run also exercises malformed, incompatible and blocked storage plus the 20-line limit. No hydration or console errors or warnings were observed. These checks run outside npm test and CI. No other browser engine or assistive technology was tested.
+
+## Phase 3 — 2026-12-16
+
+All 87 tests in 12 files passed with npm run test. The 53 previous tests remain unchanged. The 34 additions under tests/engine cover baseline and precision (8), model eligibility and ranking (5), strategy accounting (11), portfolio invariants (4) and rendered preview states (6). Catalogue sweeps check deterministic replay, request and token conservation, finite non-negative amounts, bounded savings, annualization and reconciliation. These checks do not validate future LLM output.
+
+Synthetic USD examples use 100,000 requests with 1,000 input and 500 output tokens each. Standard rates are 2/8 per million, candidate rates 1/4. Batch uses half the corresponding rates for 40% of requests. D and E pair a full repeated prefix with a 50% read share, ordinary input rates on writes and read rates of 0.20 and 0.10 respectively.
+
+| Case | Monthly charges | Total | Saved monthly | Saved annually | Reduction |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A | 200 input + 400 output | 600 | 0 | 0 | 0% |
+| B | 100 input + 200 output | 300 | 300 | 3600 | 50% |
+| C | 360 immediate + 120 batch | 480 | 120 | 1440 | 20% |
+| D | 100 misses + 10 reads + 400 output | 510 | 90 | 1080 | 15% |
+| E | 60 batch + 30 misses + 3 reads + 120 immediate output | 213 | 387 | 4644 | 64.5% |
+
+A annualizes to 7200. D and E are conditional. E without assumed hits costs 240 with the benchmark-supported candidate and batch.
+
+Lint, typecheck and production build passed. The production Chrome script passed at 375, 393, 768, 1024 and 1440 px without recorded console warnings or errors. Added invalid submission gating, two-line results, heading focus, edit invalidation, batch recalculation and deletion while results are visible. Schedule, missing-price and zero states were checked via rendered markup. Live invoices, real cache reuse, assistive technology and other browser engines remain unverified.
+
+## Phase 3.1 — 2026-12-17
+
+97 tests in 13 files passed. Retained 87 cases and added 10 cases in tests/engine/integration.test.ts. Updated the obsolete review copy assertion and explicitly supplied validated synthetic fit for acceptance examples. Added three Sol batch shares, Support chat aggregation, ledger reconciliation including routing and commitment, immediate-only sensitivity, single-write downside, missing cache terms, unordered pricing bands and benchmark-only migration checks.
+
+Sol chat with good-enough quality, 100,000 requests, 4,000/500 tokens and 80% repeated input costs $1,300. At 100%, 0% and 50% batch the main savings are $650, $0 and $325. Conditional totals are $650, $224 and $437. The half-batched cache range is $1,055 with no hits, $863 paired and $671 warm. Adding Support chat yields $1,496 to $1,171 and 21.72% savings.
+
+Lint, typecheck and production build passed. Production Chrome passed at 375, 393, 768, 1024 and 1440 px with no captured warnings or errors. Extended checks cover mobile menu Escape, keyboard calculation, saved prefix, sensitivity expansion, incremental savings, no change, add and duplicate invalidation, partial and wholly unpriced results, deletion and reload. Claude's independent browser counts were not reused.

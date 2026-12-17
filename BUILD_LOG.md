@@ -28,3 +28,14 @@ Added direct Edit, Duplicate and Delete actions on review cards, plus Add worklo
 **Learned:** Closing the dialog before clearing React state lets Escape restore keyboard focus to the opening control.
 **Stuck on:** No remaining local integration blocker. The documented catalogue coverage gaps remain.
 **Tomorrow:** TODO Confirm the next scope before beginning cost calculations.
+
+### Phase 3 follow-up — 2026-12-16
+
+Implemented local fixed-point cost estimates, model trials, disjoint cache and batch scenarios, routing and hypothetical commitment comparisons. Connected the review action and documented missing pricing and quality limits. Passed lint, typecheck, 87 tests, production build and Chrome checks at five widths. No new pricing verification was performed.
+
+## Day 3 — 2026-12-17
+**Hours worked:** Not recorded.
+**Shipped today:** Integrated token accounting, cache sensitivity, alternative explanations and incremental savings. Passed 97 tests, lint, typecheck, production build and Chrome at five widths.
+**Learned:** Checking persisted input before calculating helps separate browser setup errors from pricing errors.
+**Stuck on:** Real cache reuse and migration quality still require workload evidence.
+**Tomorrow:** TODO Await scope approval.

@@ -39,3 +39,13 @@ Compared Claude’s archive, patch and Playwright script with d9b75ba. Adopted t
 Compared disputed Groq GPT-OSS text prices and Anthropic cache reads with the [Groq catalogue](https://console.groq.com/docs/models) and [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing) on 2026-12-16. Those rows supported the existing values. Claude’s proposed alternate model IDs, partial limits and tier assignments were left out. This was a targeted check, not a catalogue-wide refresh.
 
 Adapted browser-verify.py to locate the repository, launch a production server on a dynamically selected loopback port and select models by available options. Tab checks keyboard movement between selectors because ArrowDown alone did not select the first provider in local Chrome. Scoped storage alert assertions to main to exclude the Next.js route announcer.
+
+## Phase 3 — 2026-12-16
+
+Codex implemented the local engine and review preview. Chose bigint over floating-point dollar arithmetic to reconcile large token volumes and sub-cent charges. Aligned numeric schema precision with the form. Kept the existing workload contract instead of guessing traffic by hour. Used separate schedule quotes, an explicit paired cache scenario and a bounded routing pilot. Rejected adding standalone savings because substitution changes both rates and eligibility. Review derives results directly so deleting a workload cannot leave a stale total.
+
+## Phase 3.1 — 2026-12-17
+
+Compared the Claude ZIP against its extracted files and inspected the separate engine, tests and browser flow. Adapted its cost lines, sensitivity endpoints, migration checks and partial-coverage tests. Kept Codex bigint accounting, whole request splits, schedule uncertainty, routing, commitment and derived review state. Rejected fractional requests, default peak pricing, fallback write rates and automatic selection of conditional savings. Tightened the previous benchmark-only switch policy. Synthetic tests explicitly assume fit where the assignment grants eligibility.
+
+The first browser run showed $388 conditional savings, consistent with the example's 45% prefix. The revised script types and verifies each value and checks persisted 80% before calculating. It then reproduced $437. No pricing constant was adjusted.

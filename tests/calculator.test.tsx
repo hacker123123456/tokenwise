@@ -33,7 +33,8 @@ it("shows validated entries, escaped labels and example status in review", () =>
   const html = renderToStaticMarkup(<Review lines={lines} examples={new Set([line.id])} {...actions} />);
   expect(html).toContain("&lt;b&gt;Support&lt;/b&gt; · Example");
   expect(html.match(/<dl /g)).toHaveLength(2);
-  expect(html).toContain("Phase 3");
+  expect(html).toContain("Review the details below, then calculate estimated savings.");
+  expect(html).not.toContain("Phase 3");
   expect(html).not.toContain("$");
 });
 

@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { analyze } from "@/domain/cost-engine";
+import { Results } from "./results";
 import { modelById } from "@/domain/catalogue";
 import { providers } from "@/domain/catalogue/types";
 import { ArrowLeft, Copy, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
@@ -18,12 +21,17 @@ type Props = {
 };
 
 export function Review({ lines, examples, warning, edit, duplicate, remove, add, reset }: Props) {
+  const [showResults, setShowResults] = useState(false);
   const full = lines.length >= maxLines;
   return (
     <section aria-labelledby="review-heading" className="space-y-6">
       <div className="rounded-2xl bg-teal-50 p-6 text-teal-950">
         <h2 id="review-heading" tabIndex={-1} className="mt-0 w-fit rounded text-2xl focus-visible:outline-2 focus-visible:outline-offset-2 md:text-2xl">Workload review</h2>
-        <p className="mt-2">Your entries passed validation. Cost calculations and savings estimates are planned for Phase 3.</p>
+        <p className="mt-2">Your entries passed validation. Review the details below, then calculate estimated savings.</p>
+        <Button className="mt-4" onClick={() => {
+          setShowResults(true);
+          requestAnimationFrame(() => document.getElementById("results-heading")?.focus());
+        }}>Calculate savings</Button>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button variant="ghost" className="min-h-11" onClick={() => edit(lines[0].id)}>
@@ -39,6 +47,7 @@ export function Review({ lines, examples, warning, edit, duplicate, remove, add,
         {full && " · Remove a workload to add or duplicate another."}
       </p>
       {warning && <p role="alert" className="text-red-800">{warning}</p>}
+      {showResults && <Results analysis={analyze(lines)} />}
       {lines.map((line, index) => {
         const label = `workload ${index + 1}${line.name ? ", " + line.name : ""}`;
         const model = modelById(line.model);

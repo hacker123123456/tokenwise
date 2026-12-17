@@ -46,3 +46,13 @@ A successful review validates usage, not priceability. A future engine must refu
 Editor owns the draft shared by entry and review. A pending confirmation is transient UI state. The native dialog makes the underlying page inert and places Cancel first in keyboard order. Both views request the same remove and reset actions. Only confirmation invokes the existing mutation and persistence paths. Empty rows can be removed immediately.
 
 An empty collection or one untouched blank row accepts the example directly. Otherwise the user can append, explicitly replace all or cancel. At 20 lines append is disabled. The existing versioned storage envelope remains compatible. A read failure and an invalid record produce different warnings. Neither triggers a write or deletion during initialization. Subsequent edits replace an invalid record if storage is writable.
+
+## Phase 3 calculator boundary
+
+Review owns a visibility flag. Calculate savings focuses the results heading and derives the preview from the current validated lines. Deletion recomputes the remaining lines. Editing leaves review and clears the preview. Only drafts persist.
+
+In src/domain/cost-engine, index.ts validates and aggregates, pricing.ts resolves bands and limits, eligibility.ts gates task fit, strategies.ts builds the two request groups and explanation records, precision.ts handles fixed-point arithmetic and types.ts defines the plan contract. See [the engine guide](COST_ENGINE.md). Phase 4 can submit reviewed numeric workloads through the same schema. Phase 5 can consume the typed outputs after handling incomplete coverage and bigint serialization.
+
+## Phase 3.1 accounting
+
+The engine builds ledger.ts records from the same priced groups used in strategies.ts and independent routing pilots. The ledger exposes rates and charges without repricing in React. Candidate assessments separate catalogue facts from migration checks. Sensitivity endpoints never enter ranking. Only trusted callers can provide workload fit confirmation through Book. The production snapshot supplies none.

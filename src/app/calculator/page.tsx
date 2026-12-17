@@ -13,7 +13,7 @@ export default function Calculator() {
           <p className="eyebrow">LLM cost calculator</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">Your workloads</h1>
           <p className="mt-4 max-w-2xl text-lg text-slate-700">
-            Add one line per use case. Check published prices and review your inputs before cost calculations arrive in Phase 3.
+            Add one line per use case. Review your usage, then compare monthly costs and potential savings at published API rates.
           </p>
           <p className="mt-3 mb-6 text-sm text-slate-600">Drafts save in this browser only. Reset clears your draft.</p>
           <Suspense fallback={<p role="status">Loading your draft…</p>}><Editor /></Suspense>

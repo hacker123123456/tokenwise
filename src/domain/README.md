@@ -1,1 +1,1 @@
-The catalogue and task vocabulary are framework-independent. Keep future deterministic cost calculations separate from React, browser storage and external services.
+The catalogue, task vocabulary and cost engine are independent of React, browser storage and external services. See [cost calculations](../../COST_ENGINE.md) for the public contract.

@@ -23,3 +23,11 @@ These were AI-assisted checks. No independent human price audit, user studies or
 Claude’s independent version highlighted two risks in the original flow. A user could delete a populated card in one click, and loading a sample into a busy form gave no explicit choice about existing entries. Codex adapted these interactions while retaining the original storage and pricing safeguards.
 
 The first browser pass caught a real keyboard issue. Escape dismissed the dialog before focus returned to the trigger. Closing the native dialog explicitly before clearing React state restored focus. This finding justified keeping a runnable browser test alongside the rendering and storage tests. No human usability study was conducted.
+
+## Phase 3
+
+Codex wrote the engine, preview and checks from the supplied specification and assignment. The synthetic examples gave independent expected amounts for comparison. Separating a modeled cache hit from a repeated prefix changed how the preview presents savings. Automated checks establish arithmetic and interaction behavior. Human review of rates, retention assumptions and model quality on representative data remains outstanding.
+
+## Phase 3.1
+
+Claude's independent design made it easier to audit billed tokens and reason about cache misses. Codex adapted those ideas into the existing fixed-point engine. The supplied manual scenarios became automated regression cases. Benchmark evidence is insufficient to establish workload fit. Production model changes remain conditional. Browser verification used Chrome only.
