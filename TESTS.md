@@ -128,3 +128,17 @@ Run bash tests/database/postgres.sh from the project root. Local PostgreSQL 14.1
 ### Phase 6.1 hosted RPC follow-up
 
 After operator migration, actual server RPC checks passed for draft creation, hidden draft reads, four database constraint failures and non-mutating budget RPC probes. See SUPABASE.md. The separate disposable PostgreSQL rerun admitted 3 of 24 concurrent $0.30 holds under $1 and settled one ticket exactly once across 24 calls. Null settlement retained $0.90 before reconciliation to $0.70. The two rate races admitted 2 further same-client events and 15 further distinct-client events, reaching 5 and 20 respectively. No hosted budget mutation testing. Vitest passed 159/159 in 18 files. Its transport tests remain mocked.
+
+## Phase 6.2
+
+169 Vitest tests across 19 files passed, including 159 previous tests. New tests exercise server recalculation, privacy, strict requests, byte limits, origins, proxy settings, missing configuration, sanitized failures, read validation and public financial rendering. Lint exited with four existing Modernize warnings. Type checking and the default Turbopack build passed.
+
+The disposable PostgreSQL suite applied both migrations. It checked ACLs, RLS enablement, immutable financial fields, draft, expired and revoked visibility, privacy checks and duplicate conflicts. Twenty-four concurrent replays produced one publication. Two more same-client requests and seventeen additional distinct-client requests reached the per-client and global caps. Prior AI concurrency checks passed.
+
+Chrome calculator checks passed at 375, 390, 393, 768, 1024 and 1440 pixels with intercepted publication, including cancellation, double click, retry key reuse, original inputs, clipboard, local save, print and CSV. A separate local production run used a temporary mocked database transport behind the actual Next.js API. POST returned 200. Fresh 375 and 1440 browser contexts displayed the report with empty local storage, noindex and no-store. A simulated withdrawal and malformed slug both returned 404. Hosted sharing was subsequently checked manually as recorded below.
+
+### Phase 6.2 final verification
+
+**Hosted manual checks reported by the operator.** Publication and link generation succeeded. Incognito access required no local storage and reproduced the original estimates. Invalid links and the refreshed revoked link displayed “Report unavailable”. Revocation affected one row. The operator confirmed RLS on seven private tables and restricted execution on six RPCs.
+
+**Local automated rerun.** All 169 Vitest tests in 19 files, type checking, lint and the Turbopack production build passed. Four existing Modernize warnings remain. The separate disposable PostgreSQL suite verified a 720-hour lifetime, denial of an already expired record, rejection of snapshot edits and conflicting retries, and one publication for 24 concurrent identical requests. The same client then received 22 rate rejections in 24 attempts. Distinct clients received seven rejections in 24 attempts, reaching 20 active publications. These checks did not exercise hosted limits or mutate hosted AI budgets.

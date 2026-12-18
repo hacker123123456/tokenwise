@@ -1,3 +1,4 @@
+import { limitedJSON } from "../limited-json";
 import { z } from "zod";
 import { intakeRequest } from "@/validation/intake";
 import { extraction, normalize, systemPrompt } from "./extraction";
@@ -33,26 +34,6 @@ const usageMetadata = z.object({
   total_tool_use_tokens: u.toolUsePromptTokenCount ?? 0,
   total_tokens: u.totalTokenCount,
 }));
-
-async function limitedJSON(message: Request | Response, limit: number) {
-  if (Number(message.headers.get("content-length")) > limit) throw new RangeError();
-  const reader = message.body?.getReader();
-  if (!reader) throw Error();
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let text = "";
-  let bytes = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    bytes += value.length;
-    if (bytes > limit) {
-      void reader.cancel().catch(() => {});
-      throw new RangeError();
-    }
-    text += decoder.decode(value, { stream: true });
-  }
-  return JSON.parse(text + decoder.decode());
-}
 
 function reply(status: number, body: unknown) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });

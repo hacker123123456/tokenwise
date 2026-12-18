@@ -71,3 +71,11 @@ Kept fixed-point amounts through snapshot serialization to preserve historical e
 ## Phase 6.1
 
 Used stateless Data API requests for the small RPC surface. The server recomputes public summaries to avoid trusting local snapshots or leaking user labels. A single control row serializes short admissions and settlements at the current low traffic ceiling. Rolling event counts avoid fixed-window bursts. Unknown provider usage keeps its hold. No production Guard wiring. The default build passed after backing up the generated Turbopack cache and permitting local worker sockets following a sandbox port error.
+
+## Phase 6.2
+
+Added an insert-only publication RPC and anonymous link viewing through a server route. Chose 720 hours, UUIDv4 retries and separate publication counters. Reused the bounded JSON reader and executive summary. A local Next.js production request returned 403 on loopback despite an intercepted browser flow passing. Matching Origin against protocol and the HTTP Host fixed it. Added a regression test and confirmed HTTP 200 using a synthetic database transport.
+
+### Phase 6.2 verification follow-up
+
+The operator verified hosted publication and incognito reads without local storage. Refresh reflected a one-row administrative revocation, and invalid links showed the same unavailable state. The isolated PostgreSQL rerun separately verified expiration, immutable snapshots, idempotent retries and rolling publication limits of three per client and 20 globally per minute. No hosted data changes were made during the automated rerun. Production Gemini remains disabled pending hosted AI budget verification and durable guard integration.

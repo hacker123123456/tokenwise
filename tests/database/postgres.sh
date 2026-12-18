@@ -42,3 +42,17 @@ id=$(sql -c 'select reservation_id from tw_private.ai_events')
 test "$(run "select tw_settle('$id',2)")" = blocked
 test "$(run "select tw_reserve(gen_random_uuid(),repeat('a',64),1,1000000)")" = budget
 echo "PASS permissions, snapshots, publication, concurrent holds, settlement, rolling limits and circuit breaker"
+
+sql -f supabase/migrations/20261218000200_report_sharing.sql
+sql -f tests/database/sharing.sql
+payload=$(sql -c 'select snapshot from tw_private.reports limit 1')
+ticket=$(sql -c 'select gen_random_uuid()')
+race "select tw_publish_report('$payload','$ticket',repeat('a',64)) ? 'slug'"
+test "$(grep -hx t "$tmp"/result* | wc -l | tr -d ' ')" = 24
+test "$(sql -c 'select count(*) from tw_private.publication_events')" = 1
+race "select tw_publish_report('$payload',gen_random_uuid(),repeat('a',64)) = '\"rate\"'"
+test "$(grep -hx t "$tmp"/result* | wc -l | tr -d ' ')" = 22
+race "select tw_publish_report('$payload',gen_random_uuid(),md5(gen_random_uuid()::text)||md5(gen_random_uuid()::text)) = '\"rate\"'"
+test "$(grep -hx t "$tmp"/result* | wc -l | tr -d ' ')" = 7
+test "$(sql -c "select count(distinct slug) from tw_private.reports where status='published' and expires_at>now()")" = 20
+echo "PASS sharing permissions, immutable publication, visibility, replay and concurrency"

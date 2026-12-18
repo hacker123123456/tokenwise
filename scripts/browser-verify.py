@@ -357,6 +357,31 @@ def report_checks(page, url):
     expect(scenario).to_contain_text("Supported $650.00")
     page.locator("#sim-requests").fill("200000")
     expect(scenario).to_contain_text("Supported $1,300.00")
+    # Intercept every publication before it can reach the application or a database.
+    sent = []
+
+    def simulate_publication(route):
+        sent.append(route.request.post_data_json)
+        route.fulfill(json={} if len(sent) == 1 else {"slug": "b" * 64})
+
+    page.route("**/api/reports", simulate_publication)
+    button(page, "Share report").press("Enter")
+    button(page, "Cancel sharing").click()
+    assert not sent
+    button(page, "Share report").click()
+    button(page, "Create shareable link").evaluate("(b) => { b.click(); b.click(); }")
+    button(page, "Retry publication").click()
+    expected_url = url + "/share/" + "b" * 64
+    expect(page.get_by_label("Public report link")).to_have_value(expected_url)
+    expect(page.get_by_role("link", name="Open report")).to_have_attribute("href", expected_url)
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    button(page, "Copy link").click()
+    expect(section).to_contain_text("Link copied.")
+    assert page.evaluate("navigator.clipboard.readText()") == expected_url
+    assert len(sent) == 2 and sent[0] == sent[1] and sent[0]["confirmed"]
+    submitted = sent[0]["workloads"][0]
+    assert "name" not in submitted and submitted["requests"] == 100000 and submitted["batch"] == 50
+    fits(page)
     page.locator("#sim-prefix").fill("101")
     expect(scenario).to_contain_text("percentages from 0 to 100")
     button(page, "Reset to original").click()

@@ -12,7 +12,7 @@ Tested with Node 26.13.0 and npm 11.20.0. Run `npm ci` and `npm run dev`, then o
 
 TokenWise helps developers, founders and engineering leads describe LLM usage and check public text API rates. Open /calculator, load the labelled example or enter your own workloads, then select **Review workloads** and **Calculate savings**. The [cost engine](COST_ENGINE.md) compares monthly and annual spend locally. Check the coverage warning before using a subtotal. Cache scenarios and hypothetical offers are separate from the main estimate. Drafts stay in local browser storage. Use non-sensitive labels and reset the draft on shared devices.
 
-The catalogue covers six providers with 18 priced models and one enterprise-only model. See [pricing conditions](PRICING_SOURCES.md), [task evidence](MODEL_TIERS.md), [architecture](ARCHITECTURE.md) and [verification](TESTS.md). DeepSeek has two distinct endpoints. Qwen on Groq is a preview. Some output limits and optional prices are unknown. No email or public reports yet.
+The catalogue covers six providers with 18 priced models and one enterprise-only model. See [pricing conditions](PRICING_SOURCES.md), [task evidence](MODEL_TIERS.md), [architecture](ARCHITECTURE.md) and [verification](TESTS.md). DeepSeek has two distinct endpoints. Qwen on Groq is a preview. Some output limits and optional prices are unknown. Public sharing requires the Phase 6.2 migration. Email delivery is pending.
 
 Routes live in src/app, shared and calculator components in src/components, content in src/config, catalogue and vocabularies in src/domain, runtime schemas in src/validation and Vitest files in tests. src/server/ai contains the optional Gemini adapter.
 
@@ -59,3 +59,7 @@ After calculating, use **Explore scenarios** to try temporary changes. **Save lo
 ## Phase 6.1 database foundation
 
 [Supabase setup and migration review](SUPABASE.md) covers the optional server integration, local PostgreSQL tests and controlled hosted rollout. No database is required for calculator or local report use. Production AI remains disabled.
+
+## Phase 6.2 · Shareable reports
+
+Calculate savings, choose **Share report**, review the public fields and confirm. The link is read-only and expires after 30 days. Keep it private unless you intend to share models, traffic and estimated costs. Setup requires the [second Supabase migration](SUPABASE.md#phase-62--cloud-publication). Local saves and exports require no database. See [REPORTS.md](REPORTS.md) for acceptance checks.

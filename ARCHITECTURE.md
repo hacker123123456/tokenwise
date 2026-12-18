@@ -68,3 +68,7 @@ src/domain/reports projects a successful engine analysis into a versioned report
 ## Phase 6.1
 
 src/server/supabase/index.ts isolates environment access behind server-only. The report repository recomputes validated workloads using the trusted catalogue and projects a minimal versioned contract. The detailed browser archive remains independent. Four restricted RPCs mediate six RLS-protected private tables. The default-deny grants, transaction boundaries and future Guard protocol are documented in [SUPABASE.md](SUPABASE.md).
+
+## Phase 6.2
+
+The calculator passes the original validated analysis to Share. POST /api/reports uses a bounded JSON reader shared with intake, strict validation and the trusted engine projection. The server repository calls atomic tw_publish_report. Dynamic /share/[slug] uses a fresh no-store tw_shared_report lookup and strict envelope validation. The shared executive Summary aggregates saved fixed-point amounts without repricing. Local storage and AI are outside this path.

@@ -16,7 +16,7 @@ const configuration = z.object({
 
 export type Failure = "configuration" | "access" | "timeout" | "network" | "database" | "invalid";
 export type Result<T> = { ok: true; value: T } | { ok: false; error: Failure };
-type Operation = "tw_save_report" | "tw_read_report";
+type Operation = "tw_save_report" | "tw_read_report" | "tw_publish_report" | "tw_shared_report";
 
 // Stateless Data API transport. Only server entry points supply credentials.
 export function connect(env: unknown, transport = fetch) {

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Download, Printer, Bookmark } from "lucide-react";
-import { dollar, zero } from "@/domain/cost-engine/precision";
+import { Summary } from "./summary";
+import { zero } from "@/domain/cost-engine/precision";
 import { money, type Report } from "@/domain/reports/report";
 import { saveReport } from "@/domain/reports/archive";
 import { csv } from "@/domain/reports/csv";
@@ -52,7 +53,7 @@ export function Dashboard({ report, children, archived = false }: { report: Repo
   const { totals: t, rows } = report;
   const priced = rows.filter(r => r.financial);
   const optimized = priced.filter(r => r.financial!.main.totals.savings > zero).length;
-  const complete = rows.length === priced.length;
+
   const title = archived ? "AI cost report" : "Savings estimate";
   const Heading = archived ? "h1" : "h2";
   return <section aria-labelledby="results-heading" className="cost-report preview space-y-6 rounded-3xl border border-slate-200 bg-white p-4 tabular-nums wrap-anywhere sm:p-7">
@@ -61,40 +62,7 @@ export function Dashboard({ report, children, archived = false }: { report: Repo
       <Heading id="results-heading" tabIndex={-1} className="mt-0 w-fit text-3xl font-semibold tracking-tight">{title}</Heading>
       <p className="text-sm text-slate-600">Generated <time dateTime={report.generated}>{report.generated.slice(0,10)} · {report.generated.slice(11,16)} UTC</time> · USD · Catalogue {report.catalogue}</p>
     </div>
-    {!complete && <p role="status" className="rounded-lg bg-amber-50 p-3 text-amber-950">
-      {t ? "Partial estimate · Known workloads only." : "No priced workloads."} Excluded {rows.length - priced.length} of {rows.length}. Portfolio totals unavailable.
-    </p>}
-    {t && <div className="report-panel rounded-2xl bg-slate-900 p-5 text-white sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span>{rows.length} {rows.length === 1 ? "workload" : "workloads"} · {priced.length} priced · {optimized} optimized</span>
-        <strong className="rounded-full bg-teal-200 px-3 py-1 text-teal-950">{t.baseline === zero ? "Zero baseline · no savings" : `${t.percent.toFixed(2)}% estimated reduction`}</strong>
-      </div>
-      <div className="my-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {Object.entries({
-          "Current monthly": t.baseline, "Optimized monthly": t.optimized,
-          "Monthly savings": t.savings, "Annual savings": t.annualSavings,
-        }).map(([key, value], i) => <div key={key}>
-          <p className="text-sm text-slate-300">{key}</p>
-          <p className={`text-2xl font-semibold tracking-tight ${i > 1 ? "text-teal-200" : ""}`}>{money(value)}</p>
-        </div>)}
-      </div>
-      <div className="flex flex-wrap justify-between gap-2 border-t border-slate-700 pt-4 text-sm">
-        <p>Current annual · {money(t.annualBaseline)}</p><p>Optimized annual · {money(t.annualOptimized)}</p>
-      </div>
-    </div>}
-    {t && <div className="space-y-2">
-      <p className="text-lg font-semibold">{optimized ? `The supported plan could save ${money(t.savings)} per month on ${optimized} ${optimized === 1 ? "workload" : "workloads"}.` :
-        "No supported change lowers the current estimate for the priced workloads."}</p>
-      {complete && t.savings < BigInt(50) * dollar && <p>Estimated savings are under $50/month. Check for price changes before investing in migration.</p>}
-      {complete && t.savings > BigInt(1000) * dollar && <p className="rounded-xl bg-teal-50 p-4 font-semibold text-teal-950">
-        Hypothetical Meterline capacity · {report.commitment > zero ?
-          `A 20% commitment discount could add ${money(report.commitment)}/month on remaining list charges.` :
-          "All eligible spend is already discounted. A commitment adds no further savings."} Meterline is fictional.</p>}
-      {report.extra > zero && report.potential && <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-        <strong>Conditional estimate · {money(report.potential.optimized)}/month</strong><br/>
-        Total savings against current spend {money(report.potential.savings)}/month. Additional savings beyond the main estimate {money(report.extra)}/month.
-        Validate before adopting. These figures overlap.</p>}
-    </div>}
+    <Summary {...report} count={rows.length} priced={priced.length} optimized={optimized}/>
     <Actions report={report} archived={archived}/>
     {children}
     {t && <Charts report={report}/>}

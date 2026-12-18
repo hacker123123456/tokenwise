@@ -2,7 +2,7 @@
 
 ## Scope and configuration
 
-The calculator, local archive and development AI guard still work independently of Supabase. No hosted schema changes are part of checkout or build. There is no public database health route, publication endpoint, lead form or mail delivery. Production Gemini stays disabled.
+The calculator, local archive and development AI guard still work independently of Supabase. No hosted schema changes are part of checkout or build. Publication requires the second migration below. There is no public database health route, lead form or mail delivery. Production Gemini stays disabled.
 
 Use the ignored .env.local for SUPABASE_URL (the HTTPS project root for a standard 20-character Supabase project ref) and SUPABASE_SERVICE_ROLE_KEY (a modern secret key or legacy service_role JWT). Use the project dashboard or a secret manager. Never paste values into chat, shell history, screenshots, browser code or logs. A server key bypasses RLS and may reach unrelated project data. Rotate it immediately after suspected disclosure.
 
@@ -23,7 +23,7 @@ Import reportRepository from src/server/supabase in server code only. The Next.j
 
 The repository accepts workload collections, runs the existing validated engine and projects a fresh public-safe snapshot. Never trust a browser report as financial evidence. Version 1 contains a catalogue version and 1–20 model rows with monthly requests, input and output token totals and nullable monthly costs (baseline, supported, optional trial). Integers representing tokens and cost use decimal strings, with 10^13 monetary units per USD. Missing coverage stays null. No labels, local IDs, arbitrary text, company, email, contact metadata or AI input. Both SQL and Zod constrain keys and types. Update the SQL model allowlist via a forward migration when the catalogue changes, retaining historical IDs for saved reports. The existing detailed local archive remains private to the browser.
 
-## Storage and grants
+## Foundation storage and grants before sharing
 
 Keep tw_private outside Data API exposed schemas. Every table has RLS enabled, no client policies and no direct table privileges for anon, authenticated or service_role. The owner must retain function and table ownership. Four public-schema SECURITY DEFINER routines with empty search paths use qualified objects. Among application roles, only service_role receives EXECUTE. The internal snapshot validator is private. No general-purpose query routine exists.
 
@@ -77,7 +77,7 @@ from pg_proc where pronamespace='public'::regnamespace and proname like 'tw_%';
 
 On failure roll back any open transaction and inspect schema ownership, grants and collisions before retrying. After commit, disable callers and revoke execution on the affected RPCs from service_role if containment is needed. Preserve leads, reports, holds and settlement evidence. Use reviewed forward fixes or restore a verified backup to an isolated project first. Avoid dropping schemas or releasing unresolved charges during recovery.
 
-Phase 6.2 requires controlled publication, revocation, expiry, privacy review and abuse protection. Later work includes lead capture, email delivery, durable Guard integration and hosted concurrency verification.
+Later work includes lead capture, email delivery, durable Guard integration and hosted concurrency verification.
 
 References: [Supabase keys](https://supabase.com/docs/guides/getting-started/api-keys), [database functions](https://supabase.com/docs/guides/database/functions).
 
@@ -86,3 +86,43 @@ References: [Supabase keys](https://supabase.com/docs/guides/getting-started/api
 The operator reported manually applying the foundation migration and verifying RLS and grants. Do not rerun the migration on this project. The server client reached all four hosted RPCs. The report repository received a valid receipt for one synthetic draft and a null read by its slug. Four direct save attempts with an unsupported version, email, nested company or nested prompt each returned HTTP 400 with SQLSTATE 23514. The server role cannot delete drafts. The synthetic draft may remain. For owner cleanup, verify the private receipt UUID from the verification report, draft status, model gpt-6.2-sol, 618263 requests and absence of leads before removing only that record.
 
 The hosted zero-hold probe returned invalid and a null settlement for a fresh unknown ticket returned missing. No positive holds were requested. The gateway did not confirm tx=rollback and no direct transaction connection was configured. Hosted accounting, races and rolling limits remain pending in an isolated hosted environment. Keep production AI disabled.
+
+## Phase 6.2 · Cloud publication
+
+The operator applied both migrations to the hosted project. Do not rerun either migration there. The additive migration is supabase/migrations/20261218000200_report_sharing.sql. No build or test applies it to a hosted database.
+
+### Apply once to a foundation-only environment after explicit approval
+
+1. Verify the intended project and backup. Keep tw_private outside exposed schemas. Open Supabase SQL Editor as the database owner and run the following read-only preflight. Expect the reports table, then three nulls and no rows in the second query.
+
+```sql
+select to_regclass('tw_private.reports'),
+       to_regclass('tw_private.publication_events'),
+       to_regprocedure('public.tw_publish_report(jsonb,uuid,text)'),
+       to_regprocedure('public.tw_shared_report(text)');
+select column_name from information_schema.columns
+where table_schema='tw_private' and table_name='reports' and column_name='publication_key';
+```
+
+2. Stop on conflicts. In a new query paste the entire second migration, BEGIN through COMMIT, then run once. Do not rerun the foundation. Record the manual migration in your deployment history.
+3. Repeat the foundation permission queries above. Now expect seven RLS tables without direct service-role access and six public RPCs executable only by service_role among application roles. Keep automatic grants disabled.
+4. Run the manual checks in REPORTS.md after authorizing synthetic hosted publication. Do not use the disposable cluster SQL on the hosted project. If the transaction fails, roll back and investigate. For containment after commit, disable publication and revoke service_role execution on the two new RPCs. Preserve existing data for a reviewed forward fix.
+
+### Hosted manual verification
+
+The operator confirmed RLS on all seven private tables and restricted execution on all six public RPCs. Publication generated a working link. Administrative revocation updated exactly one row and refreshing the link in incognito returned “Report unavailable”. Expiry, immutability, retry handling and publication limits were exercised in disposable PostgreSQL only. Hosted AI budget mutation checks remain pending. Production Gemini stays disabled.
+
+### Security and lifecycle
+
+POST /api/reports accepts same-origin JSON up to 16 KiB with confirmed=true, a fresh UUIDv4 retry key and the original workload collection. The origin must match the request URL seen by Next.js. Server validation and recalculation precede tw_publish_report. Publication inserts one new immutable snapshot using the existing random two-UUID slug default. No target report ID is accepted. A transaction-scoped advisory lock serializes retries and rolling counters. Replays with the same key and payload return the same active link. A different payload or inactive record conflicts. Treat retry keys and links as sensitive. Redact paths, headers and bodies in infrastructure logs.
+
+At most 20 new publications globally and three per client are admitted per rolling minute. By default all requests share the three-publication bucket. Only set SHARE_TRUST_PROXY=true when a trusted reverse proxy replaces X-Real-IP and direct access is blocked. Set a dedicated random SHARE_HMAC_SECRET of at least 32 characters through server configuration. Missing trusted configuration fails closed. Events contain digests only and are cleaned on subsequent publication. Add edge request throttling before high-volume deployment because parsing, rejected requests and reads still consume resources.
+
+tw_shared_report returns the public projection and timestamps only while published and unexpired. Links last 720 hours. Expiry prevents future retrieval and does not delete stored data. Only an authorized database operator can shorten expiry or revoke. For a verified target use a parameterized owner operation with a bound UUID:
+
+```sql
+update tw_private.reports set status='revoked', revoked_at=clock_timestamp()
+where id=$1 and publication_key is not null and status='published';
+```
+
+Check the affected row count. Do not grant this operation to the application. Plan retention and abuse monitoring before launch. Previously viewed content cannot be recalled. Production AI remains disabled.

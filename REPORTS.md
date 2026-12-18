@@ -23,3 +23,17 @@ The library at /report lists readable snapshots. A missing or unreadable entry c
 Print uses browser pagination with dedicated styles. Select Save as PDF in the print dialog. CSV has a UTF-8 BOM, quoted fields, doubled embedded quotes, CRLF records, separate conditional columns and blank unavailable amounts. Formula-like text receives a leading apostrophe. Import long numeric identifiers and high-precision values as text to avoid spreadsheet rounding.
 
 For Phase 6, put any remote persistence behind a separate authorized storage adapter. Revalidate on the server, define retention and deletion, verify financial provenance and explicitly select public fields before sharing. A local UUID conveys no access rights.
+
+## Public sharing and manual acceptance
+
+The operator confirmed that a published link opened in incognito without local browser storage and that the financial estimates matched the original calculation. Invalid links displayed “Report unavailable”. After administrative revocation affected exactly one hosted row, refreshing the same link in incognito displayed “Report unavailable” too. The 30-day expiration behavior was tested separately in isolated PostgreSQL.
+
+For future authorized checks, use synthetic data only.
+
+1. Start the app with the existing server credentials. Calculate the Sol example at 100,000 requests, 4,000 input and 500 output tokens, 50% batch and 80% repeated prefix. Use a distinctive synthetic label.
+2. Change temporary scenario volume. Choose Share report and cancel. Confirm no publication request. Confirm local save, print and CSV still work.
+3. Reopen sharing and confirm once. Double clicks should create one link. Copy it and open it in a separate browser profile. Verify the original $1,300 current, $975 supported, $325 savings and $112 additional conditional opportunity. Check the date, expiry and catalogue.
+4. Confirm only generic labels, model identifiers, volumes and cost figures appear. Check for noindex, no-store and no local storage dependency. A random invalid slug should show Report unavailable.
+5. With separate operator approval revoke only the test publication. Refresh in the other browser and verify the unavailable state. Simulate storage failure locally to check retry behavior.
+
+The shared view uses the executive metrics and a reduced workload breakdown. The detailed local ledgers, private names, free text and experiments are excluded. Server-side recalculation uses the catalogue at publication time. Old local archives cannot be published directly. Share links are bearer access and anyone who receives one can forward it. No user-facing revoke or link recovery exists yet.

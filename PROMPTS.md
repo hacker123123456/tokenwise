@@ -54,3 +54,7 @@ The implementation request covered dashboard analysis, temporary comparisons, br
 ## Phase 6.1
 
 The engineering task covered server-only Supabase access, migration design, data minimization and local concurrency testing. No runtime prompt or extraction behavior changed. Public snapshots omit prompts, free-text labels and contact fields.
+
+## Phase 6.2
+
+The engineering request covered cloud publication and read-only sharing. No runtime AI prompt is used. The public projection excludes user descriptions and workload names.

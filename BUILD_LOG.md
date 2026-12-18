@@ -70,3 +70,15 @@ Added optional Gemini workload intake, editable provisional cards, normalization
 ### Phase 6.1 hosted verification follow-up
 
 After the operator applied the migration, verified synthetic draft creation, privacy constraint rejection and restricted reads over the hosted Data API. Exercised budget mutations only in disposable PostgreSQL because hosted rollback was unconfirmed. No Gemini calls or additional migrations.
+
+### Phase 6.2 · Cloud report sharing
+
+**Hours worked:** Unrecorded
+**Shipped today:** Implemented publication confirmation, sharing route, snapshot display and an additive migration. Verified 169 tests, lint, type checking, production build, isolated PostgreSQL and Chrome with simulated transport.
+**Learned:** Testing the real route caught an origin mismatch hidden by browser interception.
+**Stuck on:** Hosted publication awaits migration approval and verification.
+**Tomorrow:** TODO Review migration and hosted acceptance plan.
+
+### Phase 6.2 · Hosted acceptance follow-up
+
+The operator confirmed hosted publication, matching financial estimates in incognito, invalid-link handling, single-row revocation and denial after refresh. All seven tables had RLS enabled and all six RPCs had restricted execution. The local rerun passed 169 Vitest tests, the isolated PostgreSQL suite, lint, type checking and the production build. Hosted AI budget mutation verification remains pending.

@@ -2,11 +2,12 @@ import { useState } from "react";
 import type { Analysis } from "@/domain/cost-engine";
 import { createReport, type ValidAnalysis } from "@/domain/reports/report";
 import { Dashboard } from "../reports/dashboard";
+import { Share } from "../reports/share";
 import { ScenarioLab } from "../reports/scenario";
 
 function Generated({ analysis }: { analysis: ValidAnalysis }) {
   const [report] = useState(() => createReport(analysis));
-  return <Dashboard report={report}><ScenarioLab analysis={analysis}/></Dashboard>;
+  return <Dashboard report={report}><Share analysis={analysis}/><ScenarioLab analysis={analysis}/></Dashboard>;
 }
 
 export function Results({ analysis }: { analysis: Analysis }) {

@@ -43,3 +43,7 @@ Codex implemented and checked the shared dashboard and export flow. Inspecting g
 ## Phase 6.1
 
 Codex prepared the SQL and server contracts, then exercised them in local PostgreSQL and mocked transport tests. The disposable cluster allowed concurrency and grant tests without hosted writes. Hosted owner privileges, gateway behavior and rollout still need independent review. Revisit the single admission lock if request volume increases.
+
+## Phase 6.2
+
+Codex implemented and tested publication without hosted writes. Using a small public projection kept private names and accounting notes local. Database concurrency tests and browser checks covered different failure modes. A final hosted test must still verify gateway routing, proxy assumptions and actual expiry or revocation.
