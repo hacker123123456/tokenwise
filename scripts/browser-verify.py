@@ -1,4 +1,5 @@
 """Run after npm run build. Requires Python Playwright and Chromium or PW_CHANNEL."""
+import csv
 import json
 import os
 import re
@@ -15,7 +16,7 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY = "tokenwise:workloads:v1"
-SIZES = [(375, 812), (393, 852), (768, 1024), (1024, 768), (1440, 900)]
+SIZES = [(375, 812), (390, 844), (393, 852), (768, 1024), (1024, 768), (1440, 900)]
 
 
 @contextmanager
@@ -323,6 +324,87 @@ def storage_and_limit(page, url):
     expect(page.get_by_role("main").get_by_role("alert")).to_contain_text("saved")
 
 
+def report_checks(page, url):
+    page.evaluate("key => localStorage.removeItem(key)", KEY)
+    page.goto(url + "/calculator")
+    button(page, "Load example").click()
+    for label, value in [("Requests per month", "100000"), ("Avg. input tokens", "4000"),
+                         ("Avg. output tokens", "500"), ("Repeated input prefix", "80"),
+                         ("Can wait up to 24 hours", "50")]:
+        field = page.get_by_label(label)
+        field.click()
+        field.select_text()
+        field.press_sequentially(value)
+        expect(field).to_have_value(value)
+    original = saved(page)
+    button(page, "Review workloads").click()
+    button(page, "Calculate savings").click()
+    expect(page.get_by_role("heading", name="Savings estimate")).to_be_focused()
+    section = page.locator(".cost-report")
+    for value in ("$15,600.00", "$11,700.00", "$3,900.00", "25.00%", "$112.00"):
+        expect(section).to_contain_text(value)
+    fits(page)
+    width = page.viewport_size["width"]
+    output = os.getenv("REPORT_CHECK_DIR")
+    if output:
+        section.screenshot(path=str(Path(output) / f"dashboard-{width}.png"))
+    button(page, "Explore scenarios").press("Enter")
+    scenario = page.locator("#experiments")
+    expect(scenario).to_contain_text("Explored cost $863.00")
+    page.locator("#sim-hits").select_option("cold")
+    expect(scenario).to_contain_text("Explored cost $1,055.00")
+    page.locator("#sim-batch").fill("100")
+    expect(scenario).to_contain_text("Supported $650.00")
+    page.locator("#sim-requests").fill("200000")
+    expect(scenario).to_contain_text("Supported $1,300.00")
+    page.locator("#sim-prefix").fill("101")
+    expect(scenario).to_contain_text("percentages from 0 to 100")
+    button(page, "Reset to original").click()
+    expect(scenario).to_contain_text("Explored cost $863.00")
+    assert saved(page) == original
+    fits(page)
+    button(page, "Save local report").click()
+    page.get_by_role("link", name="Open saved report").click()
+    expect(page.get_by_role("heading", name="AI cost report")).to_be_visible()
+    address = page.url
+    page.reload()
+    expect(section).to_contain_text("$975.00")
+    fits(page)
+    with page.expect_download() as pending:
+        button(page, "Download CSV").click()
+    download = pending.value
+    assert download.suggested_filename.startswith("tokenwise-costs-")
+    with download.path().open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 1 and None not in rows[0]
+    assert [rows[0][key] for key in ("Current monthly USD", "Supported optimized monthly USD",
+        "Supported monthly savings USD", "Conditional total monthly savings vs baseline USD",
+        "Conditional additional monthly savings USD")] == ["1300", "975", "325", "437", "112"]
+    page.evaluate("window.addEventListener('beforeprint', () => window.didPrint = true)")
+    button(page, "Print / Save as PDF").click()
+    page.wait_for_function("window.didPrint === true")
+    # Use a fresh document for the independent PDF capture after window.print.
+    page.reload()
+    expect(section).to_contain_text("$975.00")
+    page.emulate_media(media="print")
+    expect(page.locator("header")).to_be_hidden()
+    expect(button(page, "Download CSV")).to_be_hidden()
+    expect(section).to_be_visible()
+    pdf = page.pdf(format="A4", print_background=True)
+    assert pdf.startswith(b"%PDF") and len(pdf) > 10000
+    if output:
+        (Path(output) / f"report-{width}.pdf").write_bytes(pdf)
+    page.emulate_media(media="screen")
+    page.get_by_role("link", name="All saved reports").click()
+    page.get_by_role("link", name=re.compile("Support chat")).click()
+    expect(section).to_contain_text("$975.00")
+    page.evaluate("id => localStorage.setItem('tokenwise:report:v1:' + id, '{')", address.split("/")[-1])
+    page.reload()
+    expect(page.get_by_role("heading", name="Report unavailable")).to_be_visible()
+    fits(page)
+    assert saved(page) == original
+
+
 def main():
     errors = []
     with production_server() as url, sync_playwright() as playwright:
@@ -335,6 +417,7 @@ def main():
             exercise(page, url)
             financial_checks(page)
             intake_checks(page, url)
+            report_checks(page, url)
             if width == 1024:
                 storage_and_limit(page, url)
             page.close()

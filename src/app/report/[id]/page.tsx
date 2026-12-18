@@ -1,7 +1,6 @@
-import { Placeholder } from "@/components/placeholder";
+import { LocalReports } from "@/components/reports/local";
 
-export const metadata = { robots: { index: false } };
-
-export default function Report() {
-  return <Placeholder title="Savings report">Public reports are in development. This page does not retrieve or display any user data.</Placeholder>;
+export default async function Report({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <LocalReports id={id} key={id}/>;
 }

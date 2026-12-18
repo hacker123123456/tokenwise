@@ -50,3 +50,11 @@ Added optional Gemini workload intake, editable provisional cards, normalization
 **Learned:** A successful plain response does not verify structured extraction.
 **Stuck on:** The structured request received HTTP 400. Both authorized calls were used.
 **Tomorrow:** TODO Verify the revised schema when another live test is authorized.
+
+### Phase 5 · Dashboard and reports
+
+**Hours worked:** Unrecorded
+**Shipped today:** Implemented local dashboard, scenario comparison, saved reports, CSV and print views. Verified 151 tests, production build, type checking, lint with four existing warnings and six Chrome widths.
+**Learned:** Inspecting print output helped reduce the sample report from five pages to four.
+**Stuck on:** No outstanding Chrome check failure.
+**Tomorrow:** TODO Review Phase 5 before further work.

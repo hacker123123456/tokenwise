@@ -46,3 +46,7 @@ Literal spans support evidence checks and server-side numeric conversion. The mo
 ### Flash-Lite provider schema
 
 The system instruction and strict local schema remain unchanged. The generated provider schema omits maxLength and maxItems to reduce grammar complexity. A full Sol request received HTTP 400 before this change. No provider error text was retained, so the cause remains unconfirmed. No live validation of this change yet.
+
+## Phase 5
+
+The implementation request covered dashboard analysis, temporary comparisons, browser-local reports and exports. Executive summaries and roadmap steps use deterministic templates over engine results. No runtime report prompt, provider call or Gemini configuration change is required.

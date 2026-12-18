@@ -1,0 +1,25 @@
+# Cost reports
+
+## Reading the dashboard
+
+Calculate savings from workload review. The executive summary and implementation roadmap use the engine's supported plan. Start with the biggest monthly reductions, check batch deadlines, validate conditional opportunities with representative traffic and reconcile invoices before making commitments. A missing price leaves that row unavailable. Known spend is a subtotal when coverage is incomplete.
+
+The dashboard compares monthly costs, current input and output charges, workload contributions, strategy contributions and twelve cumulative months. Text values accompany the graphics. Each projection holds traffic, rates and eligibility constant. Annual amounts represent twelve identical months. The engine computes the portfolio percentage from total monetary savings and baseline. Display rounding can affect sums.
+
+Open the workload details to inspect rates, token accounting, quality restrictions, cache sensitivity and pricing evidence. Comparisons can show fewer than three alternatives when eligibility limits the set. Model trials hold token counts fixed. Routing and fictional Meterline capacity terms are separate scenarios.
+
+## Comparing scenarios
+
+Explore one priced workload at a time. Change volume, repeated prefix or batch eligibility to run the same validated engine again. Compare available plans and models. For cache plans compare the paired reuse estimate with no hits and the theoretical ceiling. Cold writes can raise spend. Reset restores the original inputs. Saving and exporting always use the calculated report. To keep an input change, edit the workload and calculate again.
+
+Supported and conditional plans are alternatives. For example, a $1,300 baseline with a $975 supported cost and $863 trial cost gives $325 supported savings, $437 trial savings against baseline and $112 additional potential. Adding $437 to $325 would count batch savings twice. See [cost engine](COST_ENGINE.md) for fixed-point calculations and eligibility.
+
+## Storage and exports
+
+The dashboard and saved view consume one report representation. The generation time and UUID are presentation metadata. Explicit save writes a validated snapshot under tokenwise:report:v1:<uuid>. Fixed-point values round-trip as tagged decimal integers. The schema checks version, shape and financial consistency. The archive rejects mismatched identifiers and records above one million characters. Saved reports retain their original catalogue version, source dates, rates in accounting details and computed results. Opening a snapshot does not reprice it.
+
+The library at /report lists readable snapshots. A missing or unreadable entry cannot be opened. Quotas and private browsing can prevent saving. Workload names and usage data are visible to other users of the same browser profile. Avoid sensitive labels. Delete saved reports separately from calculator drafts. Local validation cannot establish authenticity. URLs identify records only within the same origin and browser profile.
+
+Print uses browser pagination with dedicated styles. Select Save as PDF in the print dialog. CSV has a UTF-8 BOM, quoted fields, doubled embedded quotes, CRLF records, separate conditional columns and blank unavailable amounts. Formula-like text receives a leading apostrophe. Import long numeric identifiers and high-precision values as text to avoid spreadsheet rounding.
+
+For Phase 6, put any remote persistence behind a separate authorized storage adapter. Revalidate on the server, define retention and deletion, verify financial provenance and explicitly select public fields before sharing. A local UUID conveys no access rights.

@@ -8,7 +8,7 @@ Meterline’s free LLM cost optimizer for the Credex Web Development Intern Roun
 
 Tested with Node 26.13.0 and npm 11.20.0. Run `npm ci` and `npm run dev`, then open http://localhost:3000. No environment variables are required. Use `npm run build` followed by `npm start` for production mode.
 
-## Phase 4 · Current functionality
+## Phase 5 · Current functionality
 
 TokenWise helps developers, founders and engineering leads describe LLM usage and check public text API rates. Open /calculator, load the labelled example or enter your own workloads, then select **Review workloads** and **Calculate savings**. The [cost engine](COST_ENGINE.md) compares monthly and annual spend locally. Check the coverage warning before using a subtotal. Cache scenarios and hypothetical offers are separate from the main estimate. Drafts stay in local browser storage. Use non-sensitive labels and reset the draft on shared devices.
 
@@ -51,3 +51,7 @@ ChatGPT provided the conversation interface for this work. Claude produced the s
 ### Reading the estimate
 
 Expand token accounting to see per-group charges and cache sensitivity. Expand alternative models for exclusions and migration checks. A conditional trial shows total savings from current spend and the extra amount beyond the main estimate. The two totals overlap. Model changes require validation on your workload.
+
+## Dashboard and local reports
+
+After calculating, use **Explore scenarios** to try temporary changes. **Save local report** captures the original analysis. Open [/report](/report) in the running app to revisit or delete saved reports in this browser. Clearing site data removes them. Export a CSV or use **Print / Save as PDF** for a portable copy. See [Reports](REPORTS.md) for coverage, assumptions and privacy.

@@ -35,3 +35,7 @@ Claude's independent design made it easier to audit billed tokens and reason abo
 ## Phase 4
 
 Codex implemented the Gemini adapter, strict extraction contract, provisional editing, guard and tests. The supplied examples became mocked regression cases. Copying evidence before normalizing reduces unsupported values, although a quantity can still be assigned to the wrong workload. Explicit review remains necessary. No live Gemini quality, billing or prompt-evolution result is claimed. A shared durable spending guard is still needed before public paid use.
+
+## Phase 5
+
+Codex implemented and checked the shared dashboard and export flow. Inspecting generated pages caught a spacing issue that a PDF signature check alone missed. Local snapshots make earlier calculations inspectable without accounts but are vulnerable to site data loss. Cross-browser print testing remains useful.

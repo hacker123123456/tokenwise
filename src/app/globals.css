@@ -16,3 +16,50 @@
   .preview { box-shadow: 0 24px 60px -26px #134e4a40, 0 4px 12px #0f172a05; }
   .track { background: repeating-linear-gradient(120deg,#e1f6f0 0 5px,#afe5da 5px 7px); }
 }
+
+.cost-report summary {
+  cursor: pointer;
+  padding: .75rem 0;
+  border-top: 1px solid #e2e8f0;
+  font-weight: 600;
+  color: #115e59;
+  list-style: none;
+}
+.cost-report summary::before { content: "+ "; }
+.cost-report details[open] > summary::before { content: "− "; }
+
+@media print {
+  @page { margin: 14mm; }
+  body:has(.cost-report) :is(header, footer, .no-print, button, nav),
+  body:has(.cost-report) *:has(.cost-report) > :not(.cost-report):not(:has(.cost-report)) {
+    display: none !important;
+  }
+  body:has(.cost-report) *:has(.cost-report), .cost-report {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .cost-report { print-color-adjust: exact; font-size: 10pt; }
+  .cost-report .text-sm { font-size: 9pt; }
+  .cost-report > .grid { display: block; }
+  .cost-report figure { margin-bottom: 8pt; }
+  .cost-report :is(.report-panel, .bar, details, li, p) { break-inside: avoid; }
+  .cost-report :is(h1,h2,h3,summary,.eyebrow,figcaption) { break-after: avoid; }
+  .cost-report details::details-content { content-visibility: visible; display: block; }
+  .cost-report summary::before { content: ""; }
+  .cost-report :is(p, li) { orphans: 2; widows: 2; }
+}
+
+@media print {
+  .cost-report article { padding-block: 4pt; }
+  .cost-report article > * { margin-block: 4pt; }
+  .cost-report summary { padding-block: 4pt; }
+  .cost-report > * { margin-block: 8pt; }
+  .cost-report .report-panel { padding: 10pt; }
+  .cost-report article details { line-height: 1.35; }
+  .cost-report .text-xl { font-size: 13pt; }
+}

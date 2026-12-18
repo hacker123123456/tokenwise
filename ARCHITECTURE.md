@@ -60,3 +60,7 @@ The engine builds ledger.ts records from the same priced groups used in strategi
 ## Phase 4
 
 The App Router POST route is the only environment-reading entry point for intake. It wires the server handler to the local Guard. The handler bounds bytes and time, validates configuration, reserves quota, calls Gemini and parses the structured output. The extraction module normalizes into existing Draft values. The shared intake schema validates the HTTP boundary in both directions. IntakePanel holds ephemeral edits until the existing Editor accepts a validated import. No AI module participates in pricing or financial ranking. See [AI intake](AI_INTAKE.md).
+
+## Phase 5 reports
+
+src/domain/reports projects a successful engine analysis into a versioned report, validates snapshots and serializes CSV. The browser archive accepts an injectable storage interface. src/components/reports shares presentation between calculated results and read-only /report/[id]. The scenario editor owns transient inputs and calls analyze independently. Its state never enters saved results or workload drafts. See [REPORTS.md](REPORTS.md).

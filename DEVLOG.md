@@ -63,3 +63,7 @@ Authenticated model discovery returned 200 and advertised generateContent for ge
 ### Flash-Lite — 2026-12-18
 
 Switched intake to gemini-3.5-flash-lite after a successful plain generation. Replaced the fixed output multiplier with per-model input and output floors. The structured call returned HTTP 400 before normalization. Reduced wire-schema complexity offline and classified future 400s without exposing their messages. See AI_INTAKE.md for timings and limitations.
+
+## Phase 5
+
+Kept fixed-point amounts through snapshot serialization to preserve historical estimates across catalogue updates. Used labelled CSS charts and print styles to avoid a chart or PDF dependency. Browser verification uses a fresh page for PDF capture after checking the print event. Numeric setup now checks typed values before review. Tightened print spacing after the methodology spilled onto a fifth page in the single-workload check.

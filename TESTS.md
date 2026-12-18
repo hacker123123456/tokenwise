@@ -112,3 +112,9 @@ The default Turbopack production build and git diff --check passed.
 ### Structured intake follow-up — 2026-12-18
 
 138 tests passed, including all 135 previous cases. Three additions cover the Sol description with ungrouped numeric output and $1,300 baseline, invalid partial number evidence, and sanitized validation stages after upstream HTTP 200. These are offline results. The single live request returned TokenWise HTTP 502 as documented in AI_INTAKE.md. Typecheck, Turbopack build and diff checks passed. Lint passed with four unrelated runtime-hook warnings.
+
+## Phase 5 verification
+
+Vitest passed 151 tests in 17 files, including 138 existing tests and 13 new report tests. Coverage includes Sol at $1,300 current and $975 supported, a $437 conditional total with $112 incremental savings, mixed coverage, zero costs, archive validation and spreadsheet escaping. Type checking and Turbopack build passed. ESLint exited successfully with four existing unused-variable warnings in guardModernizeDelegation.mjs.
+
+Ran scripts/browser-verify.py with Chrome against production at 375, 390, 393, 768, 1024 and 1440 pixels. All passed including temporary recalculation, invalid percentage, reset, unchanged draft, local save, reload, library, corruption handling, CSV parsing and print event. REPORT_CHECK_DIR can point to an existing directory for screenshots and A4 PDFs. Checked PDF text across all six runs and inspected the four-page single-workload layout. No paid requests. Other browsers, physical printers and large portfolio pagination remain unverified.
