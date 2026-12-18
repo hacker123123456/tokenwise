@@ -5,6 +5,7 @@ import re
 import socket
 import subprocess
 import time
+import uuid
 from contextlib import contextmanager
 from pathlib import Path
 from urllib.error import URLError
@@ -191,6 +192,7 @@ def financial_checks(page):
     results = page.get_by_role("region", name="Savings estimate")
     review.click()
     calculate.press("Enter")
+    expect(page.get_by_role("heading", name="Savings estimate")).to_be_focused()
     for amount in ("$1,300.00", "$975.00", "$325.00", "$437.00", "$112.00"):
         expect(results).to_contain_text(amount)
     results.locator("summary").first.press("Enter")
@@ -217,6 +219,77 @@ def financial_checks(page):
     expect(results).to_have_count(0)
 
 
+def intake_checks(page, url):
+    # Production must refuse paid usage with no shared guard.
+    endpoint = "/api/ai/extract-workloads"
+    response = page.request.post(url + endpoint, data={"description": "Claude 50k support requests monthly"})
+    assert response.status == 503, response.status
+    page.evaluate("key => localStorage.removeItem(key)", KEY)
+    page.goto(url + "/calculator")
+    button(page, "Load example").click()
+    original = saved(page)
+    calls = []
+    draft = dict(original["lines"][0], id=str(uuid.uuid4()), example=False, requests="100000",
+                 input="4000", output="500", batch="50", prefix="80", name="")
+    incomplete = dict(draft, id=str(uuid.uuid4()), model="", input="")
+    def simulate(route):
+        calls.append(route.request.post_data_json)
+        if len(calls) == 1:
+            route.fulfill(json=response.json())
+        elif len(calls) == 2:
+            route.fulfill(json={"lines": [draft, incomplete], "notes": [[], ["Unknown model."]]})
+        else:
+            route.fulfill(json={"lines": [draft], "notes": [["Suggested task · Chat."]]})
+    page.route("**" + endpoint, simulate)
+    ai = button(page, "Describe with AI")
+    example = button(page, "Try support example")
+    extract = button(page, "Extract workloads")
+    heading = page.get_by_role("heading", name="Check extracted workloads")
+    def start():
+        ai.click()
+        example.click()
+        extract.click()
+        expect(heading).to_be_focused()
+        fits(page)
+    ai.click()
+    example.click()
+    expect(page.get_by_label("Workload description")).to_have_value(re.compile("OpenAI"))
+    assert not calls
+    fits(page)
+    extract.press("Enter")
+    expect(page.get_by_role("main").get_by_role("alert")).to_contain_text("manual entry")
+    button(page, "Retry extraction").click()
+    expect(heading).to_be_focused()
+    expect(page.get_by_text("Missing ·", exact=False)).to_be_visible()
+    button(page, "Append workloads").click()
+    expect(page.get_by_label("Current model").last).to_have_attribute("aria-invalid", "true")
+    button(page, "Remove Workload 2").click()
+    page.get_by_label("Requests per month").fill("95000")
+    button(page, "Cancel import").click()
+    assert saved(page) == original
+    start()
+    button(page, "Append workloads").click()
+    result = saved(page)["lines"]
+    assert len(result) == 2 and result[0] == original["lines"][0]
+    start()
+    replace = button(page, "Replace existing workloads")
+    replace.click()
+    dialog = page.get_by_role("alertdialog")
+    button(dialog, "Cancel").click()
+    assert saved(page)["lines"] == result
+    replace.click()
+    button(dialog, "Replace all").click()
+    expect(page.get_by_label("Workload name")).to_be_focused()
+    assert saved(page)["lines"] == [draft]
+    button(page, "Review workloads").click()
+    button(page, "Calculate savings").click()
+    region = page.get_by_role("region", name="Savings estimate")
+    expect(region).to_contain_text("$975.00")
+    expect(region).to_contain_text("$112.00")
+    fits(page)
+    assert len(calls) == 4 and all(list(c) == ["description"] for c in calls)
+
+
 def storage_and_limit(page, url):
     page.goto(url + "/calculator")
     load = button(page, "Load example")
@@ -234,6 +307,12 @@ def storage_and_limit(page, url):
     dialog = page.get_by_role("alertdialog")
     expect(button(dialog, "Append example")).to_be_disabled()
     button(dialog, "Cancel").click()
+    assert len(saved(page)["lines"]) == 20
+    button(page, "Describe with AI").click()
+    button(page, "Try support example").click()
+    button(page, "Extract workloads").click()
+    expect(button(page, "Append workloads")).to_be_disabled()
+    button(page, "Cancel import").click()
     assert len(saved(page)["lines"]) == 20
     page.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw Error('blocked')}})")
     page.reload()
@@ -255,6 +334,7 @@ def main():
             page.on("console", lambda msg: errors.append(msg.text) if msg.type in ("error", "warning") else None)
             exercise(page, url)
             financial_checks(page)
+            intake_checks(page, url)
             if width == 1024:
                 storage_and_limit(page, url)
             page.close()

@@ -8,13 +8,19 @@ Meterline’s free LLM cost optimizer for the Credex Web Development Intern Roun
 
 Tested with Node 26.13.0 and npm 11.20.0. Run `npm ci` and `npm run dev`, then open http://localhost:3000. No environment variables are required. Use `npm run build` followed by `npm start` for production mode.
 
-## Phase 3 · Current functionality
+## Phase 4 · Current functionality
 
 TokenWise helps developers, founders and engineering leads describe LLM usage and check public text API rates. Open /calculator, load the labelled example or enter your own workloads, then select **Review workloads** and **Calculate savings**. The [cost engine](COST_ENGINE.md) compares monthly and annual spend locally. Check the coverage warning before using a subtotal. Cache scenarios and hypothetical offers are separate from the main estimate. Drafts stay in local browser storage. Use non-sensitive labels and reset the draft on shared devices.
 
-The catalogue covers six providers with 18 priced models and one enterprise-only model. See [pricing conditions](PRICING_SOURCES.md), [task evidence](MODEL_TIERS.md), [architecture](ARCHITECTURE.md) and [verification](TESTS.md). DeepSeek has two distinct endpoints. Qwen on Groq is a preview. Some output limits and optional prices are unknown. No AI intake, API calls, email or real reports yet.
+The catalogue covers six providers with 18 priced models and one enterprise-only model. See [pricing conditions](PRICING_SOURCES.md), [task evidence](MODEL_TIERS.md), [architecture](ARCHITECTURE.md) and [verification](TESTS.md). DeepSeek has two distinct endpoints. Qwen on Groq is a preview. Some output limits and optional prices are unknown. No email or public reports yet.
 
-Routes live in src/app, shared and calculator components in src/components, content in src/config, catalogue and vocabularies in src/domain, runtime schemas in src/validation and Vitest files in tests. src/server is reserved for future integrations.
+Routes live in src/app, shared and calculator components in src/components, content in src/config, catalogue and vocabularies in src/domain, runtime schemas in src/validation and Vitest files in tests. src/server/ai contains the optional Gemini adapter.
+
+### Optional Gemini intake
+
+In /calculator choose **Describe with AI**. Use an example or type a non-sensitive workload. Extraction sends the submitted description to Google Gemini. Review suggestions, fill missing values and confirm to import. The manual form and calculations remain available without a key.
+
+The default model is gemini-3.5-flash-lite. Plain generation succeeded, but live structured extraction still needs verification after a provider rejection. For paid local testing, see [AI_INTAKE.md](AI_INTAKE.md) and .env.example. Use a restricted development key, confirm rates first and restart npm run dev. Production requests fail closed pending durable budget and client controls. Automated tests use mocks.
 
 ## Decisions
 

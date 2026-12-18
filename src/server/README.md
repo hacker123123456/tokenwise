@@ -1,1 +1,1 @@
-TODO Add server-only service adapters here. Import server-only in credential-reading modules and expose only public fields to routes.
+The ai folder holds the server-side extraction handler, Gemini response contract and local Guard. Keep environment access in the API route. Client modules may import shared validation contracts only. See [AI intake](../../AI_INTAKE.md).

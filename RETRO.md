@@ -31,3 +31,7 @@ Codex wrote the engine, preview and checks from the supplied specification and a
 ## Phase 3.1
 
 Claude's independent design made it easier to audit billed tokens and reason about cache misses. Codex adapted those ideas into the existing fixed-point engine. The supplied manual scenarios became automated regression cases. Benchmark evidence is insufficient to establish workload fit. Production model changes remain conditional. Browser verification used Chrome only.
+
+## Phase 4
+
+Codex implemented the Gemini adapter, strict extraction contract, provisional editing, guard and tests. The supplied examples became mocked regression cases. Copying evidence before normalizing reduces unsupported values, although a quantity can still be assigned to the wrong workload. Explicit review remains necessary. No live Gemini quality, billing or prompt-evolution result is claimed. A shared durable spending guard is still needed before public paid use.

@@ -56,3 +56,7 @@ In src/domain/cost-engine, index.ts validates and aggregates, pricing.ts resolve
 ## Phase 3.1 accounting
 
 The engine builds ledger.ts records from the same priced groups used in strategies.ts and independent routing pilots. The ledger exposes rates and charges without repricing in React. Candidate assessments separate catalogue facts from migration checks. Sensitivity endpoints never enter ranking. Only trusted callers can provide workload fit confirmation through Book. The production snapshot supplies none.
+
+## Phase 4
+
+The App Router POST route is the only environment-reading entry point for intake. It wires the server handler to the local Guard. The handler bounds bytes and time, validates configuration, reserves quota, calls Gemini and parses the structured output. The extraction module normalizes into existing Draft values. The shared intake schema validates the HTTP boundary in both directions. IntakePanel holds ephemeral edits until the existing Editor accepts a validated import. No AI module participates in pricing or financial ranking. See [AI intake](AI_INTAKE.md).

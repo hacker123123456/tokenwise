@@ -49,3 +49,17 @@ Codex implemented the local engine and review preview. Chose bigint over floatin
 Compared the Claude ZIP against its extracted files and inspected the separate engine, tests and browser flow. Adapted its cost lines, sensitivity endpoints, migration checks and partial-coverage tests. Kept Codex bigint accounting, whole request splits, schedule uncertainty, routing, commitment and derived review state. Rejected fractional requests, default peak pricing, fallback write rates and automatic selection of conditional savings. Tightened the previous benchmark-only switch policy. Synthetic tests explicitly assume fit where the assignment grants eligibility.
 
 The first browser run showed $388 conditional savings, consistent with the example's 45% prefix. The revised script types and verifies each value and checks persisted 80% before calculating. It then reproduced $437. No pricing constant was adjusted.
+
+## Phase 4 — 2026-12-17
+
+Inspected the Credex assignment, route conventions and e9ef33a calculator. Chose the official Gemini Interactions REST API to avoid an extra SDK. Required literal numeric spans and normalized them with integer arithmetic. An intermediate schema permits missing values while the existing workload schema still gates import and calculation. Provisional review reuses WorkloadCard with duplication hidden. The trusted editor alone writes local storage.
+
+Reserved worst-case configured usage before asynchronous transport. Kept local development behind a process guard. Production refuses extraction until shared controls are available. No key was used. Turbopack encountered a sandbox port restriction. A Webpack build allowed browser verification. An initial Chrome run exposed a timing issue in the existing disclosure check at 1024 px. Waiting for scheduled heading focus before sending Enter made the complete run pass.
+
+### Gemini timeout investigation — 2026-12-18
+
+Authenticated model discovery returned 200 and advertised generateContent for gemini-4-hydrogen. The Interactions adapter used a 25-second server deadline and 30-second browser deadline. One guarded test with low thinking and a 60-second deadline still timed out before response headers. No usage metadata was returned. Switched to the advertised single-turn generateContent method, mapped its token accounting and added sanitized diagnostics. No proof that thinking or output size caused the stall. Live verification of the new method remains pending.
+
+### Flash-Lite — 2026-12-18
+
+Switched intake to gemini-3.5-flash-lite after a successful plain generation. Replaced the fixed output multiplier with per-model input and output floors. The structured call returned HTTP 400 before normalization. Reduced wire-schema complexity offline and classified future 400s without exposing their messages. See AI_INTAKE.md for timings and limitations.

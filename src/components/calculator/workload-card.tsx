@@ -13,7 +13,7 @@ type Props = {
   index: number;
   errors: Partial<Record<keyof Draft, string>>;
   onChange: (next: Draft) => void;
-  duplicate: () => void;
+  duplicate?: () => void;
   remove: () => void;
   full: boolean;
 };
@@ -48,8 +48,8 @@ export function WorkloadCard({ line, index, errors, onChange, duplicate, remove,
             {title} {line.example && <span className="ml-1 rounded-full bg-teal-50 px-3 py-1 text-sm text-teal-800">Example</span>}
           </h2>
           <div className="flex flex-wrap gap-1">
-            <Button size="sm" variant="ghost" className="min-h-11" onClick={duplicate}
-              disabled={full} aria-label={`Duplicate ${title}`}><Copy size={16} aria-hidden />Duplicate</Button>
+            {duplicate && <Button size="sm" variant="ghost" className="min-h-11" onClick={duplicate}
+              disabled={full} aria-label={`Duplicate ${title}`}><Copy size={16} aria-hidden />Duplicate</Button>}
             <Button size="sm" variant="ghost" className="min-h-11" onClick={remove}
               aria-label={`Remove ${title}`}><Trash2 size={16} aria-hidden />Remove</Button>
           </div>

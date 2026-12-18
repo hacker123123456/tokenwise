@@ -39,3 +39,14 @@ Implemented local fixed-point cost estimates, model trials, disjoint cache and b
 **Learned:** Checking persisted input before calculating helps separate browser setup errors from pricing errors.
 **Stuck on:** Real cache reuse and migration quality still require workload evidence.
 **Tomorrow:** TODO Await scope approval.
+
+### Phase 4 follow-up — 2026-12-17
+
+Added optional Gemini workload intake, editable provisional cards, normalization, local reservations and manual fallback. Verified lint, typecheck, 126 Vitest cases and a Webpack production build. Chrome passed five widths using simulated intake and an actual production refusal check. No live Gemini request or deployment. Durable production rate and budget storage remains outstanding.
+
+## Day 4 — 2026-12-18
+**Hours worked:** Not recorded.
+**Shipped today:** Configured Flash-Lite for intake, independent rate floors and compact provider schema. Added regression tests.
+**Learned:** A successful plain response does not verify structured extraction.
+**Stuck on:** The structured request received HTTP 400. Both authorized calls were used.
+**Tomorrow:** TODO Verify the revised schema when another live test is authorized.

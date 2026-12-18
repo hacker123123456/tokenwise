@@ -91,3 +91,24 @@ Lint, typecheck and production build passed. The production Chrome script passed
 Sol chat with good-enough quality, 100,000 requests, 4,000/500 tokens and 80% repeated input costs $1,300. At 100%, 0% and 50% batch the main savings are $650, $0 and $325. Conditional totals are $650, $224 and $437. The half-batched cache range is $1,055 with no hits, $863 paired and $671 warm. Adding Support chat yields $1,496 to $1,171 and 21.72% savings.
 
 Lint, typecheck and production build passed. Production Chrome passed at 375, 393, 768, 1024 and 1440 px with no captured warnings or errors. Extended checks cover mobile menu Escape, keyboard calculation, saved prefix, sensitivity expansion, incremental savings, no change, add and duplicate invalidation, partial and wholly unpriced results, deletion and reload. Claude's independent browser counts were not reused.
+
+## Phase 4 — 2026-12-17
+
+126 Vitest cases across 15 files passed. All 97 existing cases remain. The 18 extraction cases cover complete Sol financial parity, incomplete Claude input, multiple workloads, aliases, daily conversion, unsupported models, unknown periods, unsafe counts, invalid shares, unexpected properties and the 20-line boundary. The 11 handler and quota cases exercise REST request shape, injection, private data, configuration, malformed bodies and responses, provider errors, timeout, simultaneous reservations, missing metadata, UTC rollover and sliding windows.
+
+The Webpack production build passed. The expanded Chrome script passed at 375, 393, 768, 1024 and 1440 px without recorded console warnings or errors. It checks the real production route returns 503 with no paid guard, then intercepts browser requests with simulated responses for retry, editable errors, removal, cancellation, append, replace confirmation, persistence and recalculation. At 1024 px it also checks import capacity with 20 existing entries. The script never submits descriptions to Google. Live API auth, real extraction quality, provider usage and cross-worker enforcement remain unverified.
+
+The default npm run build failed in this environment during Turbopack CSS processing because the worker could not bind a local port, including on permission-enabled retries. npm run build -- --webpack succeeded with the same source. No build script or lint settings were changed.
+
+### Gemini timeout follow-up — 2026-12-18
+
+130 tests passed including four new cases for bounded deadlines, low thinking and safe telemetry, distinct upstream failure categories and rejection of incomplete or thought-only candidates. Adapted transport fixtures to generateContent. Lint, typecheck and default Turbopack production build passed. Live model discovery succeeded. One guarded Interactions extraction timed out after 60 seconds without headers. No paid retries.
+
+### Flash-Lite — 2026-12-18
+
+135 automated cases passed across 15 files. Five new cases cover default model and wire settings, independent pricing floors, budget rounding and settlement, the local row limit and safe 400 classification. Type-check passed. Lint reported four unused-variable warnings in the unrelated modernize runtime hook. One plain live test passed and the structured request was rejected before any draft comparison. No third generation was made.
+The default Turbopack production build and git diff --check passed.
+
+### Structured intake follow-up — 2026-12-18
+
+138 tests passed, including all 135 previous cases. Three additions cover the Sol description with ungrouped numeric output and $1,300 baseline, invalid partial number evidence, and sanitized validation stages after upstream HTTP 200. These are offline results. The single live request returned TokenWise HTTP 502 as documented in AI_INTAKE.md. Typecheck, Turbopack build and diff checks passed. Lint passed with four unrelated runtime-hook warnings.

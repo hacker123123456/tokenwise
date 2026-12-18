@@ -8,6 +8,7 @@ import { newLine, review, type Draft } from "@/validation/workload";
 import { ConfirmDialog, type Confirmation } from "../ui/confirm-dialog";
 import { Button } from "../ui/button";
 import { WorkloadCard } from "./workload-card";
+import { IntakePanel } from "./intake";
 import { Review } from "./review";
 import { persist, restore } from "./storage";
 
@@ -26,6 +27,7 @@ export function Editor() {
     return { lines: initial.lines ?? [newLine()], warning: initial.warning };
   });
   const [dialog, setDialog] = useState<Confirmation | null>(null);
+  const [ai, setAI] = useState(false);
   const [mode, setMode] = useState<"edit" | "invalid" | "review">("edit");
   const result = mode === "edit" ? undefined : review(lines);
   const issues = result?.error?.issues ?? [];
@@ -121,6 +123,12 @@ export function Editor() {
     }
   }
 
+  const existing = lines.length === 1 && isBlank(lines[0]) ? [] : lines;
+  function manual() {
+    setAI(false);
+    focus("manual-mode");
+  }
+
   const view = mode === "review" && result?.success ? (
     <Review lines={result.data} examples={new Set(lines.filter(line => line.example).map(line => line.id))}
       warning={warning} edit={edit} duplicate={duplicate} remove={requestRemove}
@@ -160,7 +168,20 @@ export function Editor() {
 
   return (
     <>
-      {view}
+      {mode !== "review" && <div className="mb-6 flex flex-wrap gap-2">
+        <Button id="manual-mode" aria-pressed={!ai} variant={ai ? "ghost" : "secondary"} onClick={manual}>Manual entry</Button>
+        <Button aria-pressed={ai} variant={ai ? "secondary" : "ghost"} onClick={() => {
+          setAI(true);
+          focus("description");
+        }}>Describe with AI</Button>
+      </div>}
+      {ai ? <IntakePanel existing={existing.length} cancel={manual} accept={(incoming, replace) => {
+        const next = replace ? incoming : [...existing, ...incoming];
+        if (next.length > maxLines || !review(incoming).success) return;
+        update(next);
+        setAI(false);
+        edit(incoming[0].id);
+      }} /> : view}
       {dialog && <ConfirmDialog action={dialog} dismiss={() => setDialog(null)} />}
     </>
   );
