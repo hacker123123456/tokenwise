@@ -39,3 +39,7 @@ Codex implemented the Gemini adapter, strict extraction contract, provisional ed
 ## Phase 5
 
 Codex implemented and checked the shared dashboard and export flow. Inspecting generated pages caught a spacing issue that a PDF signature check alone missed. Local snapshots make earlier calculations inspectable without accounts but are vulnerable to site data loss. Cross-browser print testing remains useful.
+
+## Phase 6.1
+
+Codex prepared the SQL and server contracts, then exercised them in local PostgreSQL and mocked transport tests. The disposable cluster allowed concurrency and grant tests without hosted writes. Hosted owner privileges, gateway behavior and rollout still need independent review. Revisit the single admission lock if request volume increases.

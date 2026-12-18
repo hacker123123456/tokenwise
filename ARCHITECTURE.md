@@ -64,3 +64,7 @@ The App Router POST route is the only environment-reading entry point for intake
 ## Phase 5 reports
 
 src/domain/reports projects a successful engine analysis into a versioned report, validates snapshots and serializes CSV. The browser archive accepts an injectable storage interface. src/components/reports shares presentation between calculated results and read-only /report/[id]. The scenario editor owns transient inputs and calls analyze independently. Its state never enters saved results or workload drafts. See [REPORTS.md](REPORTS.md).
+
+## Phase 6.1
+
+src/server/supabase/index.ts isolates environment access behind server-only. The report repository recomputes validated workloads using the trusted catalogue and projects a minimal versioned contract. The detailed browser archive remains independent. Four restricted RPCs mediate six RLS-protected private tables. The default-deny grants, transaction boundaries and future Guard protocol are documented in [SUPABASE.md](SUPABASE.md).

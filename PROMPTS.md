@@ -50,3 +50,7 @@ The system instruction and strict local schema remain unchanged. The generated p
 ## Phase 5
 
 The implementation request covered dashboard analysis, temporary comparisons, browser-local reports and exports. Executive summaries and roadmap steps use deterministic templates over engine results. No runtime report prompt, provider call or Gemini configuration change is required.
+
+## Phase 6.1
+
+The engineering task covered server-only Supabase access, migration design, data minimization and local concurrency testing. No runtime prompt or extraction behavior changed. Public snapshots omit prompts, free-text labels and contact fields.

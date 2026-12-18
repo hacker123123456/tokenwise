@@ -58,3 +58,15 @@ Added optional Gemini workload intake, editable provisional cards, normalization
 **Learned:** Inspecting print output helped reduce the sample report from five pages to four.
 **Stuck on:** No outstanding Chrome check failure.
 **Tomorrow:** TODO Review Phase 5 before further work.
+
+### Phase 6.1 · Supabase foundation
+
+**Hours worked:** Unrecorded
+**Shipped today:** Added server transport, privacy projection, transactional migration and disposable PostgreSQL tests. Verified hosted Data API metadata only. All 159 Vitest tests and the production build passed.
+**Learned:** Separate local ACL and RLS tests can verify both layers without changing hosted data.
+**Stuck on:** Hosted schema and gateway role verification await migration approval.
+**Tomorrow:** TODO Review migration and authorize hosted verification separately.
+
+### Phase 6.1 hosted verification follow-up
+
+After the operator applied the migration, verified synthetic draft creation, privacy constraint rejection and restricted reads over the hosted Data API. Exercised budget mutations only in disposable PostgreSQL because hosted rollback was unconfirmed. No Gemini calls or additional migrations.

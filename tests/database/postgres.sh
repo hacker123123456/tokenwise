@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Run from repository root. Isolated, socket-only cluster with no hosted connection.
+set -euo pipefail
+umask 077
+tmp=$(mktemp -d /tmp/tokenwise.XXXXXXXX)
+unset PGHOSTADDR PGSERVICE PGSERVICEFILE PGOPTIONS PGPASSWORD
+initdb -D "$tmp/data" -U tw_owner -A trust --no-locale -E UTF8 > /dev/null
+pg_ctl -D "$tmp/data" -l "$tmp/server.log" -o "-k $tmp -c listen_addresses='' " -w start
+trap 'pg_ctl -D "$tmp/data" -m fast -w stop && rm -rf -- "$tmp"' EXIT
+sql() { psql -X -h "$tmp" -U tw_owner -d postgres -qAt -v ON_ERROR_STOP=1 "$@"; }
+sql -c "create role anon; create role authenticated; create role service_role bypassrls;"
+sql -f supabase/migrations/20261218000100_foundation.sql
+sql -f tests/database/permissions.sql
+run() { sql -c "set role service_role; $1"; }
+race() {
+  local i
+  for i in {1..24}; do
+    run "$1" > "$tmp/result$i" &
+  done
+  wait
+  cat "$tmp"/result* | sort | uniq -c
+}
+race "select tw_reserve(gen_random_uuid(),repeat('a',64),300000,5000000)"
+test "$(grep -hx reserved "$tmp"/result* | wc -l | tr -d ' ')" = 3
+test "$(sql -c 'select charged_micro from tw_private.ai_days')" = 900000
+id=$(sql -c 'select id from tw_private.ai_reservations limit 1')
+test "$(run "select tw_reserve('$id',repeat('a',64),300000,5000000)")" = duplicate
+test "$(run "select tw_settle('$id',null)")" = held
+test "$(sql -c 'select charged_micro from tw_private.ai_days')" = 900000
+race "select tw_settle('$id',100000)"
+test "$(grep -hx settled "$tmp"/result* | wc -l | tr -d ' ')" = 1
+test "$(sql -c 'select charged_micro from tw_private.ai_days')" = 700000
+test "$(run "select tw_settle('$id',0)")" = conflict
+race "select tw_reserve(gen_random_uuid(),repeat('a',64),1,1000000)"
+test "$(sql -c 'select count(*) from tw_private.ai_events')" = 5
+race "select tw_reserve(gen_random_uuid(),replace(gen_random_uuid()::text || gen_random_uuid()::text,'-',''),1,1000000)"
+test "$(sql -c 'select count(*) from tw_private.ai_events')" = 20
+sql -c "update tw_private.ai_events set expires_at = now() - interval '1 second'"
+test "$(run "select tw_reserve(gen_random_uuid(),repeat('a',64),1,1000000)")" = reserved
+test "$(sql -c 'select count(*) from tw_private.ai_events')" = 1
+id=$(sql -c 'select reservation_id from tw_private.ai_events')
+test "$(run "select tw_settle('$id',2)")" = blocked
+test "$(run "select tw_reserve(gen_random_uuid(),repeat('a',64),1,1000000)")" = budget
+echo "PASS permissions, snapshots, publication, concurrent holds, settlement, rolling limits and circuit breaker"

@@ -67,3 +67,7 @@ Switched intake to gemini-3.5-flash-lite after a successful plain generation. Re
 ## Phase 5
 
 Kept fixed-point amounts through snapshot serialization to preserve historical estimates across catalogue updates. Used labelled CSS charts and print styles to avoid a chart or PDF dependency. Browser verification uses a fresh page for PDF capture after checking the print event. Numeric setup now checks typed values before review. Tightened print spacing after the methodology spilled onto a fifth page in the single-workload check.
+
+## Phase 6.1
+
+Used stateless Data API requests for the small RPC surface. The server recomputes public summaries to avoid trusting local snapshots or leaking user labels. A single control row serializes short admissions and settlements at the current low traffic ceiling. Rolling event counts avoid fixed-window bursts. Unknown provider usage keeps its hold. No production Guard wiring. The default build passed after backing up the generated Turbopack cache and permitting local worker sockets following a sandbox port error.

@@ -118,3 +118,13 @@ The default Turbopack production build and git diff --check passed.
 Vitest passed 151 tests in 17 files, including 138 existing tests and 13 new report tests. Coverage includes Sol at $1,300 current and $975 supported, a $437 conditional total with $112 incremental savings, mixed coverage, zero costs, archive validation and spreadsheet escaping. Type checking and Turbopack build passed. ESLint exited successfully with four existing unused-variable warnings in guardModernizeDelegation.mjs.
 
 Ran scripts/browser-verify.py with Chrome against production at 375, 390, 393, 768, 1024 and 1440 pixels. All passed including temporary recalculation, invalid percentage, reset, unchanged draft, local save, reload, library, corruption handling, CSV parsing and print event. REPORT_CHECK_DIR can point to an existing directory for screenshots and A4 PDFs. Checked PDF text across all six runs and inspected the four-page single-workload layout. No paid requests. Other browsers, physical printers and large portfolio pagination remain unverified.
+
+## Phase 6.1
+
+Vitest passed 159 tests across 18 files, including 151 existing tests and eight new configuration, transport, privacy, repository and migration checks. Network responses in Vitest are simulated. Typecheck and the default build passed. Lint passed with four existing Modernize warnings.
+
+Run bash tests/database/postgres.sh from the project root. Local PostgreSQL 14.19 applied the migration in a disposable cluster. Verified ACLs, RLS under temporary grants, snapshot restrictions, publication, expiry, revocation and a private lead insert. Of 24 concurrent $0.30 holds only three fit the $1 cap. Exactly one of 24 duplicate settlements changed the balance. Rolling client/global limits, cleanup, uncertain holds and overrun blocking passed. Hosted testing was limited to read-only Data API metadata. PostgREST RPC behavior and hosted role configuration remain unverified.
+
+### Phase 6.1 hosted RPC follow-up
+
+After operator migration, actual server RPC checks passed for draft creation, hidden draft reads, four database constraint failures and non-mutating budget RPC probes. See SUPABASE.md. The separate disposable PostgreSQL rerun admitted 3 of 24 concurrent $0.30 holds under $1 and settled one ticket exactly once across 24 calls. Null settlement retained $0.90 before reconciliation to $0.70. The two rate races admitted 2 further same-client events and 15 further distinct-client events, reaching 5 and 20 respectively. No hosted budget mutation testing. Vitest passed 159/159 in 18 files. Its transport tests remain mocked.

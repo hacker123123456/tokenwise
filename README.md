@@ -55,3 +55,7 @@ Expand token accounting to see per-group charges and cache sensitivity. Expand a
 ## Dashboard and local reports
 
 After calculating, use **Explore scenarios** to try temporary changes. **Save local report** captures the original analysis. Open [/report](/report) in the running app to revisit or delete saved reports in this browser. Clearing site data removes them. Export a CSV or use **Print / Save as PDF** for a portable copy. See [Reports](REPORTS.md) for coverage, assumptions and privacy.
+
+## Phase 6.1 database foundation
+
+[Supabase setup and migration review](SUPABASE.md) covers the optional server integration, local PostgreSQL tests and controlled hosted rollout. No database is required for calculator or local report use. Production AI remains disabled.
