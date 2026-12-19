@@ -58,3 +58,7 @@ The engineering task covered server-only Supabase access, migration design, data
 ## Phase 6.2
 
 The engineering request covered cloud publication and read-only sharing. No runtime AI prompt is used. The public projection excludes user descriptions and workload names.
+
+## Phase 6.3
+
+The engineering request covered optional private contact consent, atomic admission and owner notification. No runtime prompt or generation is involved. Lead data stays outside the AI and report paths.

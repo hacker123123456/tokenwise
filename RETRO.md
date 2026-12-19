@@ -47,3 +47,7 @@ Codex prepared the SQL and server contracts, then exercised them in local Postgr
 ## Phase 6.2
 
 Codex implemented and tested publication without hosted writes. Using a small public projection kept private names and accounting notes local. Database concurrency tests and browser checks covered different failure modes. A final hosted test must still verify gateway routing, proxy assumptions and actual expiry or revocation.
+
+## Phase 6.3
+
+Codex implemented and tested contact collection locally. The owner previously reported a successful standalone Resend inbox test. This does not verify the integrated app. The privacy trade-off is a minimal owner notification and a separate protected store for the optional message. Manual retention and reconciliation require operational follow-through.

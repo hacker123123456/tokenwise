@@ -324,6 +324,57 @@ def storage_and_limit(page, url):
     expect(page.get_by_role("main").get_by_role("alert")).to_contain_text("saved")
 
 
+def lead_checks(page, original):
+    # No real admission or delivery, even if the fetch mock stops matching.
+    page.route("**/api/leads", lambda route: route.abort())
+    page.evaluate("""() => {
+      const originalFetch = window.fetch;
+      window.leadRequests = [];
+      window.fetch = async (path, options) => {
+        if (path !== '/api/leads') return originalFetch(path, options);
+        window.leadRequests.push(JSON.parse(options.body));
+        const status = [503,429,202][window.leadRequests.length-1];
+        await new Promise(resolve => setTimeout(resolve, 450));
+        return Response.json({ok:status===202}, {status});
+      };
+    }""")
+    form = page.locator("details").filter(has_text="Want help reducing your AI costs?")
+    form.locator("summary").press("Enter")
+    name = form.get_by_label("Full name")
+    email = form.get_by_label("Contact email")
+    consent = form.get_by_role("checkbox")
+    submit = button(form, "Request review")
+    expect(consent).not_to_be_checked()
+    submit.click()
+    expect(name).to_be_focused()
+    expect(consent).to_have_attribute("aria-invalid", "true")
+    name.fill("Synthetic Review")
+    email.fill("invalid")
+    submit.click()
+    expect(email).to_be_focused()
+    expect(email).to_have_attribute("aria-describedby", "lead-email-error")
+    email.fill("synthetic@example.invalid")
+    submit.click()
+    expect(consent).to_be_focused()
+    assert page.evaluate("window.leadRequests.length") == 0
+    consent.check()
+    fits(page)
+    submit.evaluate("(b) => { b.click(); b.click(); }")
+    expect(button(form, "Submitting…")).to_be_disabled()
+    expect(form).to_contain_text("couldn’t confirm")
+    expect(name).to_have_value("Synthetic Review")
+    submit.click()
+    expect(form).to_contain_text("limit reached")
+    submit.click()
+    expect(form).to_contain_text("request has been received")
+    requests = page.evaluate("window.leadRequests")
+    assert len(requests) == 3 and requests[0]["consent"]
+    assert set(requests[0]) == {"name","email","company","role","message","consent","website"}
+    assert saved(page) == original
+    assert "synthetic@example.invalid" not in page.evaluate("JSON.stringify(localStorage)")
+    fits(page)
+
+
 def report_checks(page, url):
     page.evaluate("key => localStorage.removeItem(key)", KEY)
     page.goto(url + "/calculator")
@@ -348,6 +399,7 @@ def report_checks(page, url):
     output = os.getenv("REPORT_CHECK_DIR")
     if output:
         section.screenshot(path=str(Path(output) / f"dashboard-{width}.png"))
+    lead_checks(page, original)
     button(page, "Explore scenarios").press("Enter")
     scenario = page.locator("#experiments")
     expect(scenario).to_contain_text("Explored cost $863.00")

@@ -142,3 +142,11 @@ Chrome calculator checks passed at 375, 390, 393, 768, 1024 and 1440 pixels with
 **Hosted manual checks reported by the operator.** Publication and link generation succeeded. Incognito access required no local storage and reproduced the original estimates. Invalid links and the refreshed revoked link displayed “Report unavailable”. Revocation affected one row. The operator confirmed RLS on seven private tables and restricted execution on six RPCs.
 
 **Local automated rerun.** All 169 Vitest tests in 19 files, type checking, lint and the Turbopack production build passed. Four existing Modernize warnings remain. The separate disposable PostgreSQL suite verified a 720-hour lifetime, denial of an already expired record, rejection of snapshot edits and conflicting retries, and one publication for 24 concurrent identical requests. The same client then received 22 rate rejections in 24 attempts. Distinct clients received seven rejections in 24 attempts, reaching 20 active publications. These checks did not exercise hosted limits or mutate hosted AI budgets.
+
+## Phase 6.3 · 2026-12-19
+
+Vitest passed 180 tests across 20 files, including 169 prior tests and 11 new cases for validation, request limits, identity, storage outcomes, fixed owner notification, simulated rejection and timeout, retry gating and form rendering. Type checking, lint with four existing Modernize warnings and the default production build passed.
+
+The isolated PostgreSQL suite ran all three migrations and prior AI and publication races. Twenty-four simultaneous duplicate requests created one lead. Twenty-four claim attempts returned one claim. The next 24 same-client requests accepted two and rejected 22. The distinct-client race accepted 17 and rejected seven. The suite verified consent, suppression, retry restrictions, RLS and privileges.
+
+Chrome passed 375, 390, 393, 768, 1024 and 1440 pixel checks with mocked requests. Covered unchecked consent, invalid fields and focus, loading, duplicate clicks, temporary failure, throttling, success and local draft isolation. A separate local production route check intercepted both external transports and returned two identical HTTP 202 acknowledgments with one simulated notification after storage. No real email, hosted lead write or paid generation. Hosted delivery and lead persistence remain pending.

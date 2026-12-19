@@ -56,3 +56,22 @@ race "select tw_publish_report('$payload',gen_random_uuid(),md5(gen_random_uuid(
 test "$(grep -hx t "$tmp"/result* | wc -l | tr -d ' ')" = 7
 test "$(sql -c "select count(distinct slug) from tw_private.reports where status='published' and expires_at>now()")" = 20
 echo "PASS sharing permissions, immutable publication, visibility, replay and concurrency"
+
+sql -f supabase/migrations/20261219000100_lead_capture.sql
+sql -f tests/database/leads.sql
+race "select tw_admit_lead('Race','race@example.invalid',null,null,null,true,repeat('a',64),true) ? 'ticket'"
+test "$(grep -hx t "$tmp"/result* | wc -l | tr -d ' ')" = 1
+test "$(sql -c "select count(*) from tw_private.leads where email='race@example.invalid'")" = 1
+ticket=$(sql -c "select id from tw_private.leads where email='race@example.invalid'")
+race "select tw_claim_lead('$ticket',false) is not null"
+test "$(grep -hx t "$tmp"/result* | wc -l | tr -d ' ')" = 1
+claim=$(sql -c "select claim_token from tw_private.leads where id='$ticket'")
+test "$(run "select tw_finish_lead('$ticket','$claim','accepted')")" = t
+test "$(run "select tw_claim_lead('$ticket',true) is null")" = t
+race "select tw_admit_lead('Client',gen_random_uuid()::text||'@example.invalid',null,null,null,true,repeat('a',64),false) = '\"rate\"'"
+test "$(grep -hx t "$tmp"/result* | wc -l | tr -d ' ')" = 22
+test "$(sql -c 'select count(*) from tw_private.lead_events')" = 3
+race "select tw_admit_lead('Global',gen_random_uuid()::text||'@example.invalid',null,null,null,true,md5(gen_random_uuid()::text)||md5(gen_random_uuid()::text),false) = '\"rate\"'"
+test "$(grep -hx t "$tmp"/result* | wc -l | tr -d ' ')" = 7
+test "$(sql -c 'select count(*) from tw_private.lead_events')" = 20
+echo "PASS private leads, consent, duplicate window, notification claims, retry and concurrent limits"

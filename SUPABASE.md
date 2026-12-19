@@ -2,7 +2,7 @@
 
 ## Scope and configuration
 
-The calculator, local archive and development AI guard still work independently of Supabase. No hosted schema changes are part of checkout or build. Publication requires the second migration below. There is no public database health route, lead form or mail delivery. Production Gemini stays disabled.
+The calculator, local archive and development AI guard still work independently of Supabase. No hosted schema changes are part of checkout or build. Publication requires the second migration below. There is no public database health route. Optional lead capture requires the third migration. Production Gemini stays disabled.
 
 Use the ignored .env.local for SUPABASE_URL (the HTTPS project root for a standard 20-character Supabase project ref) and SUPABASE_SERVICE_ROLE_KEY (a modern secret key or legacy service_role JWT). Use the project dashboard or a secret manager. Never paste values into chat, shell history, screenshots, browser code or logs. A server key bypasses RLS and may reach unrelated project data. Rotate it immediately after suspected disclosure.
 
@@ -77,7 +77,7 @@ from pg_proc where pronamespace='public'::regnamespace and proname like 'tw_%';
 
 On failure roll back any open transaction and inspect schema ownership, grants and collisions before retrying. After commit, disable callers and revoke execution on the affected RPCs from service_role if containment is needed. Preserve leads, reports, holds and settlement evidence. Use reviewed forward fixes or restore a verified backup to an isolated project first. Avoid dropping schemas or releasing unresolved charges during recovery.
 
-Later work includes lead capture, email delivery, durable Guard integration and hosted concurrency verification.
+Later work includes durable Guard integration and hosted concurrency verification.
 
 References: [Supabase keys](https://supabase.com/docs/guides/getting-started/api-keys), [database functions](https://supabase.com/docs/guides/database/functions).
 
@@ -126,3 +126,7 @@ where id=$1 and publication_key is not null and status='published';
 ```
 
 Check the affected row count. Do not grant this operation to the application. Plan retention and abuse monitoring before launch. Previously viewed content cannot be recalled. Production AI remains disabled.
+
+## Phase 6.3 · Pending hosted migration
+
+Follow [the lead migration procedure](LEADS.md#hosted-migration-after-approval) for 20261219000100_lead_capture.sql. The new standalone path allows null report_id only under consent checks. Earlier foreign keys and report, sharing and AI routines remain intact. The lead_events table and tw_admit_lead, tw_claim_lead and tw_finish_lead functions use the existing private table and service-only RPC boundaries. Seven tables and six RPCs become eight tables and nine RPCs after application. The ninth RPC does not confer table access. Production AI remains disabled.

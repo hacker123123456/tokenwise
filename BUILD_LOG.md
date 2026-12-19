@@ -82,3 +82,10 @@ After the operator applied the migration, verified synthetic draft creation, pri
 ### Phase 6.2 · Hosted acceptance follow-up
 
 The operator confirmed hosted publication, matching financial estimates in incognito, invalid-link handling, single-row revocation and denial after refresh. All seven tables had RLS enabled and all six RPCs had restricted execution. The local rerun passed 169 Vitest tests, the isolated PostgreSQL suite, lint, type checking and the production build. Hosted AI budget mutation verification remains pending.
+
+## Day 5 — 2026-12-19
+**Hours worked:** Unrecorded
+**Shipped today:** Implemented optional contact requests, an additive private lead migration and owner-only Resend integration locally. Verified 180 tests, isolated PostgreSQL, six Chrome widths and the production build.
+**Learned:** The earlier report FK required a consent-checked standalone path to avoid attaching a report.
+**Stuck on:** Hosted lead verification and real delivery await approval.
+**Tomorrow:** TODO Review migration and synthetic acceptance plan.

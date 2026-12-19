@@ -72,3 +72,7 @@ src/server/supabase/index.ts isolates environment access behind server-only. The
 ## Phase 6.2
 
 The calculator passes the original validated analysis to Share. POST /api/reports uses a bounded JSON reader shared with intake, strict validation and the trusted engine projection. The server repository calls atomic tw_publish_report. Dynamic /share/[slug] uses a fresh no-store tw_shared_report lookup and strict envelope validation. The shared executive Summary aggregates saved fixed-point amounts without repricing. Local storage and AI are outside this path.
+
+## Phase 6.3
+
+LeadForm is a sibling of the private calculator dashboard. It receives no report data. Shared Zod validation, same-origin checks, bounded JSON and client digests protect POST /api/leads. The server-only route passes credentials to the Supabase transport and schedules a best-effort Next.js after callback only for a new committed notification ticket. Admission, notification claim and token-checked settlement are independent database transactions. No transaction stays open during a provider request. See [LEADS.md](LEADS.md).

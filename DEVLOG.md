@@ -79,3 +79,7 @@ Added an insert-only publication RPC and anonymous link viewing through a server
 ### Phase 6.2 verification follow-up
 
 The operator verified hosted publication and incognito reads without local storage. Refresh reflected a one-row administrative revocation, and invalid links showed the same unavailable state. The isolated PostgreSQL rerun separately verified expiration, immutable snapshots, idempotent retries and rolling publication limits of three per client and 20 globally per minute. No hosted data changes were made during the automated rerun. Production Gemini remains disabled pending hosted AI budget verification and durable guard integration.
+
+## Phase 6.3 · 2026-12-19
+
+Kept report-linked records intact and introduced a distinct standalone consent constraint. Reused the bounded body reader and extracted sharing's request guards. Chose native fetch with a fixed plain-text owner template. The sender setting was present but blank locally, so blank now uses the requested development sender when explicitly enabled. Moved notification work outside the HTTP acknowledgment path. Claims are single-use and uncertain sends stay blocked. A synthetic local server test confirmed the post-response callback runs and repeat admission does not schedule another send.
