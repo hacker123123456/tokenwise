@@ -93,3 +93,7 @@ The operator confirmed hosted publication, matching financial estimates in incog
 ### Phase 6.4.1B · Local production safeguards
 
 Added default-off production intake, durable admission, slot limits, canonical origin checks, production security headers and release checks. Verified 192 Vitest tests, lint, type checking, default build, isolated PostgreSQL and six Chrome widths. The fourth migration and actual production ingress remain unverified on hosted services. No hosted writes, deployment or paid calls.
+
+### Phase 6.4.2 · Final safeguard checkpoint
+
+All 192 tests across 21 files passed. In disposable PostgreSQL, 24 simultaneous requests competed for the final $0.025396. One succeeded, 23 received budget refusals and the ledger reached exactly $1. The operator confirmed migration four and the hosted read-only audit in SUPABASE.md. No synthetic hosted admission, deployment, paid call or email occurred in this phase. The protected 6.4.3 checklist is ready for review.

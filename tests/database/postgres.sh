@@ -100,3 +100,14 @@ test "$(sql -c 'select charged_micro from tw_private.ai_days')" = 101789
 test "$(run "select tw_admit_ai(gen_random_uuid(),repeat('d',64),900000,5000000)")" = budget
 test "$(sql -c 'select count(*) from tw_private.ai_slots')" = 1
 echo "PASS durable admission races, replay, lease expiry without refunds, dollar ceiling"
+
+# Leave exactly one production hold available with all slots reclaimable. Even an
+# oversized caller budget must lose to the admission RPC's dollar ceiling.
+test "$(run "select tw_admit_ai(gen_random_uuid(),repeat('e',64),872815,5000000)")" = reserved
+sql -c "update tw_private.ai_slots set expires_at=now()-interval '1 second'"
+race "select tw_admit_ai(gen_random_uuid(),md5(gen_random_uuid()::text)||md5(gen_random_uuid()::text),25396,5000000)"
+test "$(grep -hx reserved "$tmp"/result* | wc -l | tr -d ' ')" = 1
+test "$(grep -hx budget "$tmp"/result* | wc -l | tr -d ' ')" = 23
+test "$(sql -c 'select charged_micro from tw_private.ai_days')" = 1000000
+echo "PASS concurrent final hold at the durable dollar ceiling"
+sql -f scripts/verify-ai-readonly.sql

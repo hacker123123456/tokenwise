@@ -68,6 +68,6 @@ Calculate savings, choose **Share report**, review the public fields and confirm
 
 After calculation, expand **Want help reducing your AI costs?** to request contact in the fictional demo. See [LEADS.md](LEADS.md). The operator confirmed the first three hosted migrations, owner notification, consent validation and duplicate suppression. These checks predate Vercel verification.
 
-## Phase 6.4.1B · Production preparation
+## Phase 6.4.2 · Safeguard checkpoint
 
-Read [DEPLOYMENT.md](DEPLOYMENT.md) before configuring Vercel. Cloud writes in production require the canonical origin, verified platform ingress and per-feature trust settings. Use npm run dev for local integration. The fourth migration is prepared locally only. Keep AI_PRODUCTION_ENABLED=false until hosted verification. LEAD_EMAIL_ENABLED controls notifications separately.
+Read [DEPLOYMENT.md](DEPLOYMENT.md) before configuring Vercel. Cloud writes in production require the canonical origin, verified platform ingress and per-feature trust settings. Use npm run dev for local integration. The operator verified all four hosted migrations through read-only checks. Do not reapply them. See [verification results](TESTS.md) and the protected 6.4.3 checklist. Keep AI_PRODUCTION_ENABLED=false and LEAD_EMAIL_ENABLED=false. Production ingress and live extraction remain pending.

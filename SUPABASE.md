@@ -1,5 +1,11 @@
 # Supabase foundation
 
+## Phase 6.4.2 · Current hosted state
+
+All four migrations are applied. Do not run historical setup instructions on this project. The operator ran [the read-only audit](scripts/verify-ai-readonly.sql) manually. All nine private tables have RLS. None of anon, authenticated or service_role has direct private schema or table access. All ten public tw_ routines use SECURITY DEFINER and an explicitly empty search_path. Neither browser role can execute them. The service role can execute nine, excluding tw_reserve.
+
+At verification the UTC ledger showed a $1 cap, $0 charged, $1 remaining, blocked=false, zero active slots and zero unresolved reservations. This snapshot does not exercise the hosted gateway or measure provider billing. Recheck before any future approved paid test.
+
 ## Scope and configuration
 
 The calculator, local archive and development AI guard still work independently of Supabase. No hosted schema changes are part of checkout or build. Publication requires the second migration below. There is no public database health route. Optional lead capture requires the third migration. Production Gemini stays disabled.
@@ -38,15 +44,15 @@ Keep tw_private outside Data API exposed schemas. Every table has RLS enabled, n
 
 tw_save_report inserts drafts only. tw_read_report returns only the snapshot of an active published record by slug. A slug is sensitive bearer information. There is intentionally no application privilege to publish, revoke, read leads or edit budgets in this phase.
 
-## Foundation admission protocol · see 6.4.1B for the mandatory wrapper
+## Foundation admission protocol · see 6.4.2 for the mandatory wrapper
 
-Use the default READ COMMITTED isolation and a separate short transaction per RPC. A trusted server must canonicalize the proxy-verified address and use a dedicated secret HMAC-SHA256 digest. Never send raw addresses or an unkeyed hash. Generate a fresh ticket per intended provider call. Compute a conservative upper bound in integer microdollars including reasoning. Call tw_reserve(ticket, client_digest, hold_micro, budget_micro). Only an explicit reserved result authorizes one call. Deny on duplicate, rate, budget, invalid, timeout or storage errors. Never retry a generation on an ambiguous response.
+Use the default READ COMMITTED isolation and a separate short transaction per RPC. A trusted server must canonicalize the proxy-verified address and use a dedicated secret HMAC-SHA256 digest. Never send raw addresses or an unkeyed hash. Generate a fresh ticket per intended provider call. Compute a conservative upper bound in integer microdollars including reasoning. Call tw_admit_ai(ticket, client_digest, hold_micro, budget_micro). Only an explicit reserved result authorizes one call. Deny on duplicate, busy, rate, budget, invalid, timeout or storage errors. Never retry a generation on an ambiguous response.
 
-The singleton row lock serializes check and charge across workers. The lower of the operator cap (default $1, maximum $5) and caller budget applies. Five admissions per client and twenty globally in a rolling minute are enforced by counting unexpired events. Expired events are removed on subsequent admissions. For idle periods schedule owner cleanup of expired events before launch. Keep tickets for replay prevention. Define retention before pruning.
+The singleton row lock serializes check and charge across workers. The lowest of the operator cap, caller budget and $1 applies. Five admissions per client and twenty globally in a rolling minute are enforced by counting unexpired events. Expired events are removed on subsequent admissions. For idle periods schedule owner cleanup of expired events before launch. Keep tickets for replay prevention. Define retention before pruning.
 
 Call tw_settle(ticket, usage_micro) once for trusted complete usage rounded upward. A null amount or uncertain request retains the entire hold. Identical settlement replays return duplicate and conflicting values return conflict. Settlement affects the original UTC day. An overrun records the charge and blocks further admissions pending operator review. No timer releases uncertain funds. The ledger cannot stop external use of a shared key or correct an underestimated hold before billing. Validate provider bounds, dedicated credentials, UTC rollover, proxy trust, retention and fail-closed adapter behavior before production activation.
 
-## Hosted migration after explicit approval
+## Historical foundation setup for an empty project only
 
 1. Confirm the project name and reference in the Supabase dashboard. Review backups or take a secure export. Keep automatic grants disabled and tw_private unexposed.
 2. Open SQL Editor as the database owner. Run this read-only collision check. Expect a null schema and no matching functions.
@@ -131,10 +137,10 @@ Check the affected row count. Do not grant this operation to the application. Pl
 
 The operator confirmed application of 20261219000100_lead_capture.sql and successful notification, consent and duplicate checks. Do not replay it. Eight private tables and nine RPCs precede the AI admission migration. See [LEADS.md](LEADS.md) for retention, claims and retry procedures.
 
-## Phase 6.4.1B · Fourth migration pending
+## Phase 6.4.2 · Fourth migration applied and verified
 
 The additive 20261219000200_ai_admission.sql migration makes tw_admit_ai the only application reservation RPC. It calls tw_reserve as owner under the same singleton lock. The service role loses direct tw_reserve execution. Earlier migration files remain unchanged. The effective UTC admission ceiling is the minimum of the configured budget, operator ceiling and one dollar. One outstanding slot per client and three globally complement the rolling 5/20 limits. A settled slot is reclaimed on the next admission. After 120 seconds an abandoned slot expires without releasing money. Unknown provider usage remains fully charged.
 
 A valid settlement reconciles only the ticket's original UTC day. Duplicate calls already settled at the same amount return duplicate. Conflicting results fail closed. Where an input or output token overrun would otherwise lead to a refund, the adapter deliberately invokes the existing invalid-amount circuit breaker with -1. That RPC blocks further admission without writing a negative amount or refunding the hold. A larger confirmed overrun within the RPC accounting range is recorded and blocks admission. Reconcile with provider evidence before owner intervention.
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for application instructions, changed ACL expectations and recovery. No positive hosted accounting tests have run.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for protected deployment and recovery. No positive hosted accounting tests have run.

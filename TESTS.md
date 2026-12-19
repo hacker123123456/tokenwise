@@ -158,3 +158,13 @@ Chrome passed 375, 390, 393, 768, 1024 and 1440 pixel checks with mocked request
 The isolated PostgreSQL suite applied all four migrations. Of 24 same-client admissions one succeeded. Another 24 distinct-client attempts admitted two and rejected 22. Of 24 settlement attempts one reconciled and 23 returned duplicate. Lease expiry did not refund abandoned holds. A synthetic rollover reconciled the prior UTC day only. The $1 ceiling held even when the test operator ceiling was higher. Earlier report, lead and budget races passed.
 
 Chrome ran against a local production build at 375, 390, 393, 768, 1024 and 1440 pixels. Verified manual calculation after disabled AI, simulated provider interactions, lead and sharing controls, local reports, print, CSV and security headers on the landing page, calculator and invalid share path. Hosted deployment and GitHub Actions remain untested.
+
+## Phase 6.4.2 · Final checkpoint
+
+**Local.** All 192 Vitest cases in 21 files passed with mocked external integrations. Type checking passed. Lint reported four existing Modernize warnings. The default Turbopack build encountered a sandbox port-binding restriction. The Webpack production build passed. Chrome passed at 375, 390, 393, 768, 1024 and 1440 px with external integrations disabled or simulated.
+
+The disposable PostgreSQL suite passed. With $0.974604 charged and expired slots reclaimable, 24 distinct clients requested $0.025396 each through tw_admit_ai with a $5 caller budget. Exactly one reservation succeeded and 23 returned budget. Final accounting was exactly 1,000,000 microdollars. The suite also ran scripts/verify-ai-readonly.sql against this synthetic state. The SQL race is separate from the Vitest count.
+
+**Hosted read-only.** The operator confirmed migration four, nine protected private tables, ten correctly restricted functions and the idle $1 ledger. See [the recorded snapshot](SUPABASE.md). No synthetic hosted admission was performed.
+
+**Pending live verification.** Protected Vercel access, actual ingress behavior and one separately approved end-to-end extraction through hosted admission, settlement and editable review remain outstanding. The application cap cannot guarantee provider charges.

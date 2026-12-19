@@ -1,6 +1,13 @@
-# TokenWise deployment checklist · 6.4.1B
+# TokenWise · Phase 6.4.3 protected Vercel checklist
 
-**Local implementation only.** No Vercel deployment, hosted fourth migration or paid production request has been verified. Keep AI_PRODUCTION_ENABLED=false. Require explicit operator approval before any deployment, hosted mutation, email or provider call.
+**Planned only.** Deployment requires separate approval. Phase 6.4.2 passed local safeguard tests. The operator verified the fourth hosted migration, permissions and idle ledger [read-only](SUPABASE.md). Do not apply migrations or run synthetic hosted admissions. Production ingress, gateway admission, live Gemini extraction and settlement remain unverified.
+
+## 0. Protect production before the first release
+
+- [ ] Confirm the intended team, project and reviewed commit. Check Git auto-deploy settings before connecting or pushing. Record the previous protected working deployment if one exists.
+- [ ] Configure Vercel Authentication for **All Deployments** before publishing. [Standard Protection excludes production domains](https://vercel.com/docs/deployment-protection). If production coverage is unavailable, stop. Review authorized members, exceptions, bypass tokens and share links. Do not buy upgrades or use an unprotected fallback.
+- [ ] Start with SITE_URL set to the canonical HTTPS origin. Set AI_PRODUCTION_ENABLED, LEAD_EMAIL_ENABLED, AI_TRUST_PROXY, SHARE_TRUST_PROXY and LEAD_TRUST_PROXY to false. Omit Supabase, Gemini, Resend, notification addresses and all HMAC secrets. This first release exercises manual and browser-local functionality only. The inventory below covers later separately approved integrations.
+- [ ] Keep SUPABASE_SERVICE_ROLE_KEY, GEMINI_API_KEY, RESEND_API_KEY, AI_HMAC_SECRET, SHARE_HMAC_SECRET and LEAD_HMAC_SECRET server-only. Keep owner addresses private. Never import local environment files into Vercel.
 
 ## 1. Prepare a release
 
@@ -48,37 +55,19 @@ Generate each HMAC secret independently with a password manager using at least 3
 - [ ] Assign a daily operator to review unresolved AI holds, stuck sending claims and 30-day lead deletion. See LEADS.md for reviewed cleanup, inbox and retry procedures. Review expired reports separately. Expiration removes access without deleting data. Clean expired event rows during idle periods. Do not delete unsettled tickets or reset accounting to unblock traffic.
 - [ ] The Resend test sender is owner-only. Confirm LEAD_NOTIFICATION_EMAIL is the account owner before enabling. Use LEAD_EMAIL_ENABLED=false and omit RESEND_API_KEY to disable notifications independently of capture. Never retry ambiguous sends. Review suppressed and pending counts. Owner notifications do not email reports to users.
 
-## 4. Fourth migration after approval only
+## 4. Protected smoke checks and rollback
 
-1. Confirm backups, project identity, the three applied migrations and private schema isolation. Use Supabase SQL Editor as the database owner. Check the existing routines and absence of the two new objects.
-
-```sql
-select to_regprocedure('public.tw_reserve(uuid,text,bigint,bigint)'),
-       to_regprocedure('public.tw_settle(uuid,bigint)'),
-       to_regprocedure('public.tw_admit_ai(uuid,text,bigint,bigint)'),
-       to_regclass('tw_private.ai_slots');
-select cap_micro, blocked from tw_private.ai_control where singleton;
-```
-
-2. Expect two existing functions and two nulls. Confirm the operator ceiling is 1000000 microdollars or lower and review any blocked state. Stop on discrepancies. Do not reset the control row.
-3. After authorization paste only supabase/migrations/20261219000200_ai_admission.sql into a new query, including BEGIN and COMMIT. Run once. Record the manual migration. Do not reapply earlier migrations.
-4. Repeat the access queries in SUPABASE.md. Expect nine private tables with RLS and no direct API-role privileges, ten tw_ functions in public, nine executable by service_role. The old tw_reserve is now owner-internal. Confirm the following results.
-
-```sql
-select has_function_privilege('service_role','public.tw_reserve(uuid,text,bigint,bigint)','EXECUTE') as old_entry,
-       has_function_privilege('service_role','public.tw_admit_ai(uuid,text,bigint,bigint)','EXECUTE') as admission,
-       has_function_privilege('service_role','public.tw_settle(uuid,bigint)','EXECUTE') as settlement;
-```
-
-Expected false, true, true. Neither browser role should execute any of these functions. Keep tw_private unexposed.
-
-5. On failure roll back the open transaction. For emergency containment disable provider access and revoke service_role EXECUTE on tw_admit_ai after approval. Preserve outstanding holds and evidence. Do not re-grant the unprotected entry point. Use a reviewed forward migration.
+- [ ] From an unsigned browser, verify that the production domain, deployment URL and aliases challenge or deny access to pages and APIs. Check the calculator, report routes and API paths without submitting data. Stop on any bypass.
+- [ ] With approved access, check mobile and desktop manual calculation, scenario edits, local report reload, CSV, print and disabled AI fallback. Verify no provider traffic or hosted writes.
+- [ ] Before trusting any proxy, use authorized platform diagnostics on harmless requests to compare baseline and deliberately supplied forwarding headers at direct ingress. Confirm replacement of X-Forwarded-For, agreement with X-Vercel-Forwarded-For when present and canonical Host and Origin. Retain only pass/fail results. Disabled endpoints alone cannot prove header replacement. Leave trust flags false if evidence is unavailable.
+- [ ] On failure keep protection enforced, stop promotion and pause automatic redeploys. Restore the recorded protected deployment with disabled integrations. For a first release with no safe target, restrict access and take the failed deployment offline. Verify the production and generated URLs again.
+- [ ] Check the restored build's own environment. If needed, redeploy the reviewed commit with all five flags false and credentials omitted after approval. Restrict older URLs and seek separate authorization to disable any exposed keys. Preserve ledger rows, reservations, reports and leads. Never reverse migrations or refund uncertain usage during rollback.
 
 ## 5. Release gates
 
-- [ ] With separate approval run positive reservations, same-ticket replay, concurrent admission, settlement, rejection, timeout, lease expiration and UTC rollover in an isolated hosted environment with no paid provider. Never exhaust the live budget. Local PostgreSQL results do not establish hosted gateway behavior.
+- [ ] Keep synthetic hosted admission deferred. Local concurrency results do not establish hosted gateway behavior. Require separate approval for cloud writes, paid testing and public access.
 - [ ] Verify [Google standard text rates](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite), token limits including protocol overhead and thought billing. The input guard is a conservative byte heuristic rather than an authoritative token counter. At the documented rates the application holds 25,396 microdollars per call. A $0.10 budget allows only three fully unresolved calls. The ledger bounds modeled admissions by UTC reservation day. It cannot guarantee the provider invoice, prevent use of the same key elsewhere or stop an already incurred overrun.
 - [ ] After deployment approval start with AI and email disabled. Verify manual calculation, CSV, print, loading local reports and disabled AI fallback on mobile and desktop. Verify the real production headers and privacy behavior. After separate write approval test synthetic publication, cross-browser read, revocation and consent-based capture. Do not use a paid request as an infrastructure probe.
-- [ ] Enable paid AI only after explicit approval of hosted results and provider bounds. Confirm one authorized extraction, accounting, latency and manual fallback before expanding access. Maintain a provider-side kill switch. AI_PRODUCTION_ENABLED=false stops new application calls once deployed. Remove GEMINI_API_KEY or disable the dedicated key to stop calls across older deployments. Email has an independent switch.
+- [ ] Enable paid AI only after explicit approval of hosted results and provider bounds. Limit the first protected test to one small extraction with no automatic retry. Keep email off. Confirm one authorized extraction, accounting, latency and manual fallback before expanding access. Maintain a provider-side kill switch. AI_PRODUCTION_ENABLED=false stops new application calls once deployed. Remove GEMINI_API_KEY or disable the dedicated key to stop calls across older deployments. Email has an independent switch.
 
 Platform references include [Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), [system variables](https://vercel.com/docs/environment-variables/system-environment-variables) and [function durations](https://vercel.com/docs/functions/configuring-functions/duration).

@@ -87,3 +87,7 @@ Kept report-linked records intact and introduced a distinct standalone consent c
 ## Phase 6.4.1B
 
 Chose a new mandatory admission RPC so an older hosted schema fails closed. Reused the original financial reservation and settlement functions. A short slot timeout prevents a dead worker from holding capacity indefinitely while unresolved financial holds remain charged. Kept the 60-second provider deadline and allowed for both database calls in the 85-second browser timeout. Used feature-separated HMACs and a canonical HTTPS origin. CI now includes pull requests, dependency and secret scanning, local PostgreSQL and a production build. No provider SDK was added.
+
+## Phase 6.4.2
+
+Expired synthetic slots before the final race so slot contention could not mask a budget failure. Retained all financial holds and supplied a $5 caller limit to exercise the database wrapper's $1 ceiling. The operator verified the hosted schema and idle ledger separately. Deferred positive hosted admission. The next step is a protected manual-only deployment after approval, with proxy trust, AI and notification delivery disabled.
