@@ -19,12 +19,12 @@ Use ignored .env.local for development. Restart Next.js after changes. No creden
 | RESEND_API_KEY | Existing server key |
 | RESEND_FROM_EMAIL | Bare sender address or TokenWise display format. Blank uses TokenWise <onboarding@resend.dev> |
 | LEAD_NOTIFICATION_EMAIL | One fixed account-owner address, no display name or recipient list |
-| LEAD_TRUST_PROXY | Only set true behind a trusted ingress which overwrites X-Real-IP and blocks direct traffic |
+| LEAD_TRUST_PROXY | Set true for confirmed direct Vercel production ingress. Local development defaults to false. |
 | LEAD_HMAC_SECRET | Independent random server secret of at least 32 characters for trusted proxy mode |
 
 The [Resend test domain](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) allows only the account owner's address as recipient. This feature never sends to the submitted email. Leave delivery disabled unless specifically authorizing a test. Disabled or incomplete configuration records suppressed requests without queuing them for later delivery.
 
-Development defaults to one shared client bucket. In production the lead endpoint returns 503 unless trusted proxy mode, a valid IP and secret are present. Do not enable proxy trust merely to get past that refusal. Preserve the true Host and protocol to pass origin checks. Use edge abuse controls before public deployment. Application limits concern accepted requests only.
+Development defaults to one shared client bucket. Production requires SITE_URL and matching Host and Origin, Vercel production metadata, explicit proxy trust and a dedicated secret. Direct Vercel requests use a single platform-overwritten X-Forwarded-For address. See [DEPLOYMENT.md](DEPLOYMENT.md) before enabling writes. Add upstream protection for traffic that does not reach admission.
 
 ## Storage, rate limits and notification state
 
@@ -50,6 +50,8 @@ node --env-file=.env.local scripts/retry-lead.mjs --confirm-owner-notification
 Do not loop. Check the returned category and stored state. No retry is allowed for accepted, suppressed, uncertain, sending or exhausted tickets. If the provider outcome cannot be established, retain the block and reconcile manually.
 
 ## Hosted migration after approval
+
+The project owner confirmed this migration, a live internal owner notification, duplicate prevention and frontend/backend consent validation. The following procedure is for a fresh environment with the first two migrations only. Vercel verification remains pending.
 
 1. Confirm the intended project and a recovery point. In Supabase SQL Editor as owner check that the first two migrations are present, delivery constraint exists and the new table is absent.
 

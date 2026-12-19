@@ -26,7 +26,10 @@ def production_server():
         host, port = sock.getsockname()
     url = f"http://{host}:{port}"
     with subprocess.Popen(["node", "node_modules/next/dist/bin/next", "start",
-                           "-H", host, "-p", str(port)], cwd=ROOT) as server:
+                           "-H", host, "-p", str(port)], cwd=ROOT,
+                          env={**os.environ, "AI_PRODUCTION_ENABLED": "false", "GEMINI_API_KEY": "",
+                               "LEAD_EMAIL_ENABLED": "false", "RESEND_API_KEY": "",
+                               "SUPABASE_URL": "", "SUPABASE_SERVICE_ROLE_KEY": ""}) as server:
         try:
             for _ in range(100):
                 if server.poll() is not None:
@@ -221,7 +224,7 @@ def financial_checks(page):
 
 
 def intake_checks(page, url):
-    # Production must refuse paid usage with no shared guard.
+    # The isolated production build must keep paid usage disabled.
     endpoint = "/api/ai/extract-workloads"
     response = page.request.post(url + endpoint, data={"description": "Claude 50k support requests monthly"})
     assert response.status == 503, response.status
@@ -486,6 +489,17 @@ def main():
     errors = []
     with production_server() as url, sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel=os.getenv("PW_CHANNEL"))
+        for path in ["/", "/calculator", "/share/bad"]:
+            check = browser.new_context()
+            response = check.request.get(url + path)
+            headers = response.headers
+            assert headers["x-frame-options"] == "DENY" and headers["x-content-type-options"] == "nosniff"
+            assert headers["referrer-policy"] == "no-referrer" and "x-powered-by" not in headers
+            assert "frame-ancestors 'none'" in headers["content-security-policy"]
+            assert "camera=()" in headers["permissions-policy"]
+            if path.startswith("/share/"):
+                assert response.status == 404 and "no-store" in headers["cache-control"]
+            check.close()
         for width, height in SIZES:
             page = browser.new_page(viewport={"width": width, "height": height})
             page.set_default_timeout(5000)

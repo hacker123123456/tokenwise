@@ -51,3 +51,7 @@ Codex implemented and tested publication without hosted writes. Using a small pu
 ## Phase 6.3
 
 Codex implemented and tested contact collection locally. The owner previously reported a successful standalone Resend inbox test. This does not verify the integrated app. The privacy trade-off is a minimal owner notification and a separate protected store for the optional message. Manual retention and reconciliation require operational follow-through.
+
+## Phase 6.4.1B
+
+The operator confirmed the earlier integrated owner email, duplicate and consent checks. Codex verified this phase with synthetic providers, local PostgreSQL and Chrome. Accounting evidence and concurrency capacity have different lifetimes. A timeout must eventually free a slot without providing an unearned refund. Local races demonstrated that distinction. They cannot establish hosted gateway permissions, Vercel header rewriting or provider billing.

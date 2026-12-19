@@ -24,10 +24,17 @@ export const config = z.object({
 });
 type Config = z.infer<typeof config>;
 const count = z.number().int().nonnegative();
-const usage = z.object({
+export const usage = z.object({
   total_input_tokens: count.positive(), total_output_tokens: count.positive(),
   total_thought_tokens: count, total_tokens: count, total_tool_use_tokens: z.literal(0),
 });
+
+// Rates are integer microdollars per million tokens. Round the combined charge up once.
+export function cost(settings: Config, input: number, output: number) {
+  const numerator = BigInt(input) * BigInt(settings.AI_INPUT_USD_PER_MILLION)
+    + BigInt(output) * BigInt(settings.AI_OUTPUT_USD_PER_MILLION);
+  return Number((numerator + BigInt(999999)) / BigInt(1000000));
+}
 
 export interface Guard {
   reserve(client: string, settings: Config): Promise<"rate" | "budget" | { settle: (metadata: unknown) => Promise<void> }>;
@@ -49,9 +56,7 @@ export function memoryGuard(now = Date.now): Guard {
       }
       while (recent.length && recent[0].time <= time - 60000) recent.shift();
       if (recent.length >= 20 || recent.filter(r => r.client === client).length >= 5) return "rate";
-      const cost = (input: number, output: number) => Math.ceil(
-        (input * settings.AI_INPUT_USD_PER_MILLION + output * settings.AI_OUTPUT_USD_PER_MILLION) / 1e6);
-      const hold = cost(inputLimit, outputLimit);
+      const hold = cost(settings, inputLimit, outputLimit);
       if (blocked || spent + hold > settings.AI_DAILY_USD) return "budget";
       recent.push({ time, client });
       spent += hold;
@@ -69,7 +74,7 @@ export function memoryGuard(now = Date.now): Guard {
             return;
           }
           if (today === day && u.total_tokens === u.total_input_tokens + output) {
-            spent -= hold - cost(u.total_input_tokens, output);
+            spent -= hold - cost(settings, u.total_input_tokens, output);
           }
         },
       };

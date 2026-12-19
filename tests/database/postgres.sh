@@ -75,3 +75,28 @@ race "select tw_admit_lead('Global',gen_random_uuid()::text||'@example.invalid',
 test "$(grep -hx t "$tmp"/result* | wc -l | tr -d ' ')" = 7
 test "$(sql -c 'select count(*) from tw_private.lead_events')" = 20
 echo "PASS private leads, consent, duplicate window, notification claims, retry and concurrent limits"
+
+# Reset synthetic accounting only in this script's disposable socket-only cluster.
+sql -c 'truncate tw_private.ai_events,tw_private.ai_reservations,tw_private.ai_days;
+  update tw_private.ai_control set blocked=false,cap_micro=5000000'
+sql -f supabase/migrations/20261219000200_ai_admission.sql
+sql -f tests/database/admission.sql
+race "select tw_admit_ai(gen_random_uuid(),repeat('a',64),25396,1000000)"
+test "$(grep -hx reserved "$tmp"/result* | wc -l | tr -d ' ')" = 1
+test "$(grep -hx busy "$tmp"/result* | wc -l | tr -d ' ')" = 23
+race "select tw_admit_ai(gen_random_uuid(),md5(gen_random_uuid()::text)||md5(gen_random_uuid()::text),25396,1000000)"
+test "$(grep -hx reserved "$tmp"/result* | wc -l | tr -d ' ')" = 2
+test "$(grep -hx busy "$tmp"/result* | wc -l | tr -d ' ')" = 22
+test "$(sql -c 'select charged_micro from tw_private.ai_days')" = 76188
+ticket=$(sql -c "select ticket from tw_private.ai_slots where client_digest=repeat('a',64)")
+test "$(run "select tw_admit_ai('$ticket',repeat('a',64),25396,1000000)")" = duplicate
+race "select tw_settle('$ticket',205)"
+test "$(grep -hx settled "$tmp"/result* | wc -l | tr -d ' ')" = 1
+test "$(grep -hx duplicate "$tmp"/result* | wc -l | tr -d ' ')" = 23
+test "$(run "select tw_admit_ai(gen_random_uuid(),repeat('a',64),25396,1000000)")" = reserved
+sql -c "update tw_private.ai_slots set expires_at=now()-interval '1 second'"
+test "$(run "select tw_admit_ai(gen_random_uuid(),repeat('a',64),25396,1000000)")" = reserved
+test "$(sql -c 'select charged_micro from tw_private.ai_days')" = 101789
+test "$(run "select tw_admit_ai(gen_random_uuid(),repeat('d',64),900000,5000000)")" = budget
+test "$(sql -c 'select count(*) from tw_private.ai_slots')" = 1
+echo "PASS durable admission races, replay, lease expiry without refunds, dollar ceiling"

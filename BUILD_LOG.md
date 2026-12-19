@@ -89,3 +89,7 @@ The operator confirmed hosted publication, matching financial estimates in incog
 **Learned:** The earlier report FK required a consent-checked standalone path to avoid attaching a report.
 **Stuck on:** Hosted lead verification and real delivery await approval.
 **Tomorrow:** TODO Review migration and synthetic acceptance plan.
+
+### Phase 6.4.1B · Local production safeguards
+
+Added default-off production intake, durable admission, slot limits, canonical origin checks, production security headers and release checks. Verified 192 Vitest tests, lint, type checking, default build, isolated PostgreSQL and six Chrome widths. The fourth migration and actual production ingress remain unverified on hosted services. No hosted writes, deployment or paid calls.

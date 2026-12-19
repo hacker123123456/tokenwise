@@ -62,3 +62,7 @@ The engineering request covered cloud publication and read-only sharing. No runt
 ## Phase 6.3
 
 The engineering request covered optional private contact consent, atomic admission and owner notification. No runtime prompt or generation is involved. Lead data stays outside the AI and report paths.
+
+## Phase 6.4.1B
+
+The engineering request authorized local production security fixes without deployment or paid usage. Existing extraction prompts and deterministic workload calculations are unchanged. Authorization, accounting and provenance checks run in application and database code outside model output.

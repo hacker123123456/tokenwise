@@ -1,0 +1,84 @@
+# TokenWise deployment checklist · 6.4.1B
+
+**Local implementation only.** No Vercel deployment, hosted fourth migration or paid production request has been verified. Keep AI_PRODUCTION_ENABLED=false. Require explicit operator approval before any deployment, hosted mutation, email or provider call.
+
+## 1. Prepare a release
+
+- [ ] Use the repository root, Next.js preset, Node 26.x (see .nvmrc), npm ci, npm run build and automatic output. Use the Node runtime with Fluid Compute and a region near the Ireland database when available. Check that AI can run for 90 seconds and that the lead function can finish post-response work. No custom domain is required.
+- [ ] Run lint, typecheck, test, build, git diff --check, npm audit, Gitleaks and bash tests/database/postgres.sh. The database script creates a disposable local cluster. Never point its SQL files at a persistent database.
+- [ ] Review the CI results on a trusted branch. Production keys must stay out of CI and Preview. Enable Vercel system variables. Do not populate VERCEL or VERCEL_ENV manually. The paid path requires VERCEL=1 and VERCEL_ENV=production.
+- [ ] Choose one canonical HTTPS production origin, for example https://your-project.vercel.app. Set SITE_URL to that origin. Use direct Vercel ingress without another proxy. Redirect alias traffic to the canonical origin before presenting write forms. Preview aliases cannot use production write APIs.
+- [ ] Scope server secrets to Production only. Use distinct secrets for each environment, never NEXT_PUBLIC_ prefixes. Do not upload .env.local. For the initial manual-only demonstration leave provider credentials unset. Changes to Vercel environment settings require a fresh deployment. Protect or retire old deployments with access to credentials.
+
+## 2. Complete application environment inventory
+
+No credentials are required for the calculator, browser reports, printing or CSV. Local development uses npm run dev. Production-mode npm start without Vercel ingress deliberately refuses writes. Keep all *_TRUST_PROXY flags false in ordinary development. Do not provide a development Gemini key unless authorizing paid local extraction.
+
+| Setting | Recommended production value and purpose |
+|---|---|
+| SITE_URL | Canonical HTTPS origin, required for POST routes |
+| SUPABASE_URL | https://<20-character-ref>.supabase.co for cloud features |
+| SUPABASE_SERVICE_ROLE_KEY | Server secret for cloud features. Modern secret or legacy service_role JWT |
+| SHARE_TRUST_PROXY | true only for confirmed direct Vercel ingress to enable publishing |
+| SHARE_HMAC_SECRET | Separate random secret for report publishing |
+| LEAD_TRUST_PROXY | true only for confirmed direct Vercel ingress to enable lead collection |
+| LEAD_HMAC_SECRET | Separate random secret for lead collection |
+| LEAD_EMAIL_ENABLED | false initially. Only true enables owner notifications |
+| RESEND_API_KEY | Server secret only for enabled notifications |
+| RESEND_FROM_EMAIL | Optional. Blank selects TokenWise <onboarding@resend.dev> |
+| LEAD_NOTIFICATION_EMAIL | Fixed private owner address for enabled notifications |
+| AI_PRODUCTION_ENABLED | false until every AI release gate passes. Only true opts in |
+| AI_TRUST_PROXY | false initially, true only after platform identity verification |
+| AI_HMAC_SECRET | Separate random production AI identity secret |
+| GEMINI_API_KEY | Withhold until approved. Dedicated restricted key for extraction only |
+| GEMINI_MODEL | gemini-3.5-flash-lite, the only supported production model and default |
+| GEMINI_TIMEOUT_MS | 60000 default, 1000–60000 accepted |
+| AI_DAILY_USD | 1 or lower, required for AI, e.g. 0.10 for a small controlled demo |
+| AI_INPUT_USD_PER_MILLION | 0.30 minimum for standard Flash-Lite text, required for AI |
+| AI_OUTPUT_USD_PER_MILLION | 2.50 minimum including reasoning, required for AI |
+
+Generate each HMAC secret independently with a password manager using at least 32 random bytes encoded as hex. The code rejects fewer than 32 non-padding characters after trimming. Do not reuse secrets. Keep them stable across workers. Rotation changes rate buckets. Coordinate rotation during a quiet period. NODE_ENV is supplied by Next.js.
+
+## 3. Ingress and operational controls
+
+- [ ] Confirm [Vercel request header handling](https://vercel.com/docs/headers/request-headers) for the actual domain. Vercel documents overwriting X-Forwarded-For. The application accepts one IP only and rejects conflicting X-Vercel-Forwarded-For. It ignores X-Real-IP and Forwarded in Vercel production. HMACs include a feature prefix. Non-Vercel development proxies must replace X-Real-IP, prevent direct access and explicitly opt in. Forwarded headers alone never authenticate a request.
+- [ ] In a controlled environment confirm that the platform overwrites client-supplied values and that Host and Origin match SITE_URL. Compare admission outcomes without logging addresses or digests. Verify unknown origins, missing header and multiple-address cases fail. Keep writes off if the trust boundary cannot be established.
+- [ ] Use available edge controls and traffic alerts on /api/* and /share/* to bound repeated rejected traffic and reads. Database quotas meter admitted writes, not every incoming request. Review available controls before opening public traffic. Do not purchase upgrades.
+- [ ] Restrict infrastructure log access and retention. Redact authorization headers, request bodies, provider responses, personal information and full /share/ paths. The public slug is a bearer secret. Check security headers, no-store on shared pages, HTTPS and HSTS on the final host. The baseline CSP allows inline bootstrap and chart styles. It is not a nonce-based XSS defense.
+- [ ] Assign a daily operator to review unresolved AI holds, stuck sending claims and 30-day lead deletion. See LEADS.md for reviewed cleanup, inbox and retry procedures. Review expired reports separately. Expiration removes access without deleting data. Clean expired event rows during idle periods. Do not delete unsettled tickets or reset accounting to unblock traffic.
+- [ ] The Resend test sender is owner-only. Confirm LEAD_NOTIFICATION_EMAIL is the account owner before enabling. Use LEAD_EMAIL_ENABLED=false and omit RESEND_API_KEY to disable notifications independently of capture. Never retry ambiguous sends. Review suppressed and pending counts. Owner notifications do not email reports to users.
+
+## 4. Fourth migration after approval only
+
+1. Confirm backups, project identity, the three applied migrations and private schema isolation. Use Supabase SQL Editor as the database owner. Check the existing routines and absence of the two new objects.
+
+```sql
+select to_regprocedure('public.tw_reserve(uuid,text,bigint,bigint)'),
+       to_regprocedure('public.tw_settle(uuid,bigint)'),
+       to_regprocedure('public.tw_admit_ai(uuid,text,bigint,bigint)'),
+       to_regclass('tw_private.ai_slots');
+select cap_micro, blocked from tw_private.ai_control where singleton;
+```
+
+2. Expect two existing functions and two nulls. Confirm the operator ceiling is 1000000 microdollars or lower and review any blocked state. Stop on discrepancies. Do not reset the control row.
+3. After authorization paste only supabase/migrations/20261219000200_ai_admission.sql into a new query, including BEGIN and COMMIT. Run once. Record the manual migration. Do not reapply earlier migrations.
+4. Repeat the access queries in SUPABASE.md. Expect nine private tables with RLS and no direct API-role privileges, ten tw_ functions in public, nine executable by service_role. The old tw_reserve is now owner-internal. Confirm the following results.
+
+```sql
+select has_function_privilege('service_role','public.tw_reserve(uuid,text,bigint,bigint)','EXECUTE') as old_entry,
+       has_function_privilege('service_role','public.tw_admit_ai(uuid,text,bigint,bigint)','EXECUTE') as admission,
+       has_function_privilege('service_role','public.tw_settle(uuid,bigint)','EXECUTE') as settlement;
+```
+
+Expected false, true, true. Neither browser role should execute any of these functions. Keep tw_private unexposed.
+
+5. On failure roll back the open transaction. For emergency containment disable provider access and revoke service_role EXECUTE on tw_admit_ai after approval. Preserve outstanding holds and evidence. Do not re-grant the unprotected entry point. Use a reviewed forward migration.
+
+## 5. Release gates
+
+- [ ] With separate approval run positive reservations, same-ticket replay, concurrent admission, settlement, rejection, timeout, lease expiration and UTC rollover in an isolated hosted environment with no paid provider. Never exhaust the live budget. Local PostgreSQL results do not establish hosted gateway behavior.
+- [ ] Verify [Google standard text rates](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite), token limits including protocol overhead and thought billing. The input guard is a conservative byte heuristic rather than an authoritative token counter. At the documented rates the application holds 25,396 microdollars per call. A $0.10 budget allows only three fully unresolved calls. The ledger bounds modeled admissions by UTC reservation day. It cannot guarantee the provider invoice, prevent use of the same key elsewhere or stop an already incurred overrun.
+- [ ] After deployment approval start with AI and email disabled. Verify manual calculation, CSV, print, loading local reports and disabled AI fallback on mobile and desktop. Verify the real production headers and privacy behavior. After separate write approval test synthetic publication, cross-browser read, revocation and consent-based capture. Do not use a paid request as an infrastructure probe.
+- [ ] Enable paid AI only after explicit approval of hosted results and provider bounds. Confirm one authorized extraction, accounting, latency and manual fallback before expanding access. Maintain a provider-side kill switch. AI_PRODUCTION_ENABLED=false stops new application calls once deployed. Remove GEMINI_API_KEY or disable the dedicated key to stop calls across older deployments. Email has an independent switch.
+
+Platform references include [Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), [system variables](https://vercel.com/docs/environment-variables/system-environment-variables) and [function durations](https://vercel.com/docs/functions/configuring-functions/duration).

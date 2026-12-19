@@ -13,7 +13,7 @@ export async function publish(request: Request, db: Pick<ReturnType<typeof repos
   const reply = (status: number, body: object = {}) => Response.json(body, {
     status, headers: { "Cache-Control": "no-store", ...(status === 429 ? { "Retry-After": "60" } : {}) },
   });
-  if (!sameOrigin(request)) return reply(403);
+  if (!sameOrigin(request, env)) return reply(403);
   if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") return reply(415);
   let input;
   try {
@@ -23,7 +23,7 @@ export async function publish(request: Request, db: Pick<ReturnType<typeof repos
   }
   if (!input.success) return reply(400);
 
-  const digest = clientDigest(request, env.SHARE_TRUST_PROXY === "true", env.SHARE_HMAC_SECRET);
+  const digest = clientDigest(request, env, "SHARE");
   if (!digest) return reply(503);
   try {
     const result = await db.publish(input.data.workloads, input.data.key, digest);

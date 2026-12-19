@@ -38,7 +38,7 @@ Keep tw_private outside Data API exposed schemas. Every table has RLS enabled, n
 
 tw_save_report inserts drafts only. tw_read_report returns only the snapshot of an active published record by slug. A slug is sensitive bearer information. There is intentionally no application privilege to publish, revoke, read leads or edit budgets in this phase.
 
-## Admission protocol for future integration
+## Foundation admission protocol · see 6.4.1B for the mandatory wrapper
 
 Use the default READ COMMITTED isolation and a separate short transaction per RPC. A trusted server must canonicalize the proxy-verified address and use a dedicated secret HMAC-SHA256 digest. Never send raw addresses or an unkeyed hash. Generate a fresh ticket per intended provider call. Compute a conservative upper bound in integer microdollars including reasoning. Call tw_reserve(ticket, client_digest, hold_micro, budget_micro). Only an explicit reserved result authorizes one call. Deny on duplicate, rate, budget, invalid, timeout or storage errors. Never retry a generation on an ambiguous response.
 
@@ -116,7 +116,7 @@ The operator confirmed RLS on all seven private tables and restricted execution 
 
 POST /api/reports accepts same-origin JSON up to 16 KiB with confirmed=true, a fresh UUIDv4 retry key and the original workload collection. The origin must match the request URL seen by Next.js. Server validation and recalculation precede tw_publish_report. Publication inserts one new immutable snapshot using the existing random two-UUID slug default. No target report ID is accepted. A transaction-scoped advisory lock serializes retries and rolling counters. Replays with the same key and payload return the same active link. A different payload or inactive record conflicts. Treat retry keys and links as sensitive. Redact paths, headers and bodies in infrastructure logs.
 
-At most 20 new publications globally and three per client are admitted per rolling minute. By default all requests share the three-publication bucket. Only set SHARE_TRUST_PROXY=true when a trusted reverse proxy replaces X-Real-IP and direct access is blocked. Set a dedicated random SHARE_HMAC_SECRET of at least 32 characters through server configuration. Missing trusted configuration fails closed. Events contain digests only and are cleaned on subsequent publication. Add edge request throttling before high-volume deployment because parsing, rejected requests and reads still consume resources.
+At most 20 new publications globally and three per client are admitted per rolling minute. Development defaults to one shared bucket. Production requires direct Vercel ingress, SITE_URL, SHARE_TRUST_PROXY=true and an independent SHARE_HMAC_SECRET. See DEPLOYMENT.md for identity validation and upstream traffic controls.
 
 tw_shared_report returns the public projection and timestamps only while published and unexpired. Links last 720 hours. Expiry prevents future retrieval and does not delete stored data. Only an authorized database operator can shorten expiry or revoke. For a verified target use a parameterized owner operation with a bound UUID:
 
@@ -127,6 +127,14 @@ where id=$1 and publication_key is not null and status='published';
 
 Check the affected row count. Do not grant this operation to the application. Plan retention and abuse monitoring before launch. Previously viewed content cannot be recalled. Production AI remains disabled.
 
-## Phase 6.3 · Pending hosted migration
+## Phase 6.3 · Operator-confirmed migration
 
-Follow [the lead migration procedure](LEADS.md#hosted-migration-after-approval) for 20261219000100_lead_capture.sql. The new standalone path allows null report_id only under consent checks. Earlier foreign keys and report, sharing and AI routines remain intact. The lead_events table and tw_admit_lead, tw_claim_lead and tw_finish_lead functions use the existing private table and service-only RPC boundaries. Seven tables and six RPCs become eight tables and nine RPCs after application. The ninth RPC does not confer table access. Production AI remains disabled.
+The operator confirmed application of 20261219000100_lead_capture.sql and successful notification, consent and duplicate checks. Do not replay it. Eight private tables and nine RPCs precede the AI admission migration. See [LEADS.md](LEADS.md) for retention, claims and retry procedures.
+
+## Phase 6.4.1B · Fourth migration pending
+
+The additive 20261219000200_ai_admission.sql migration makes tw_admit_ai the only application reservation RPC. It calls tw_reserve as owner under the same singleton lock. The service role loses direct tw_reserve execution. Earlier migration files remain unchanged. The effective UTC admission ceiling is the minimum of the configured budget, operator ceiling and one dollar. One outstanding slot per client and three globally complement the rolling 5/20 limits. A settled slot is reclaimed on the next admission. After 120 seconds an abandoned slot expires without releasing money. Unknown provider usage remains fully charged.
+
+A valid settlement reconciles only the ticket's original UTC day. Duplicate calls already settled at the same amount return duplicate. Conflicting results fail closed. Where an input or output token overrun would otherwise lead to a refund, the adapter deliberately invokes the existing invalid-amount circuit breaker with -1. That RPC blocks further admission without writing a negative amount or refunding the hold. A larger confirmed overrun within the RPC accounting range is recorded and blocks admission. Reconcile with provider evidence before owner intervention.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for application instructions, changed ACL expectations and recovery. No positive hosted accounting tests have run.

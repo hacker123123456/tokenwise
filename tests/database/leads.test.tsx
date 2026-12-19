@@ -54,12 +54,14 @@ it("requires same-origin JSON and checks actual bytes", async () => {
 
 it("fails closed in production without trusted identity and hashes only the proxy address", async () => {
   const rpc = vi.fn().mockResolvedValue({ok:true,value:"rate"});
-  const env = { NODE_ENV:"production", LEAD_TRUST_PROXY:"true", LEAD_HMAC_SECRET:"synthetic".repeat(5) };
+  const env = { NODE_ENV:"production", VERCEL:"1", VERCEL_ENV:"production", SITE_URL:origin, LEAD_TRUST_PROXY:"true", LEAD_HMAC_SECRET:"synthetic".repeat(5) };
   const headers = {"x-real-ip":"192.0.2.33","x-forwarded-for":"192.0.2.80"};
   for (const bad of [{ ...env, LEAD_TRUST_PROXY:"false" },{ ...env, LEAD_HMAC_SECRET:"short" }]) {
     expect((await submitLead(request(input,headers), {rpc}, bad, vi.fn())).status).toBe(503);
   }
   expect((await submitLead(request(),{rpc},env,vi.fn())).status).toBe(503);
+  expect((await submitLead(request(input,headers),{rpc},{...env,VERCEL:undefined},vi.fn())).status).toBe(503);
+  expect((await submitLead(request(input,headers),{rpc},{...env,SITE_URL:undefined},vi.fn())).status).toBe(403);
   expect(rpc).not.toHaveBeenCalled();
   const response = await submitLead(request(input,headers),{rpc},env,vi.fn());
   expect(response.status).toBe(429);

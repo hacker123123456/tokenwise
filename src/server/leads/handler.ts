@@ -11,16 +11,14 @@ export async function submitLead(request: Request, db: Database, env: Record<str
   const reply = (status: number) => Response.json({ ok: status === 202 }, {
     status, headers: { "Cache-Control": "no-store", ...(status === 429 ? { "Retry-After": "3600" } : {}) },
   });
-  if (!sameOrigin(request)) return reply(403);
+  if (!sameOrigin(request, env)) return reply(403);
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return reply(415);
   let parsed;
   try { parsed = leadSchema.safeParse(await limitedJSON(request, 8192)); }
   catch (error) { return reply(error instanceof RangeError ? 413 : 400); }
   if (!parsed.success) return reply(400);
 
-  const trusted = env.LEAD_TRUST_PROXY === "true";
-  if (!trusted && env.NODE_ENV === "production") return reply(503);
-  const digest = clientDigest(request, trusted, env.LEAD_HMAC_SECRET);
+  const digest = clientDigest(request, env, "LEAD");
   if (!digest) return reply(503);
   const lead = parsed.data;
   try {

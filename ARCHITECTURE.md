@@ -59,7 +59,7 @@ The engine builds ledger.ts records from the same priced groups used in strategi
 
 ## Phase 4
 
-The App Router POST route is the only environment-reading entry point for intake. It wires the server handler to the local Guard. The handler bounds bytes and time, validates configuration, reserves quota, calls Gemini and parses the structured output. The extraction module normalizes into existing Draft values. The shared intake schema validates the HTTP boundary in both directions. IntakePanel holds ephemeral edits until the existing Editor accepts a validated import. No AI module participates in pricing or financial ranking. See [AI intake](AI_INTAKE.md).
+The App Router POST route is the only environment-reading entry point for intake. It selects the development memory guard or a gated production Supabase guard. The handler bounds bytes and time, validates configuration, reserves quota, calls Gemini and parses the structured output. The extraction module normalizes into existing Draft values. The shared intake schema validates the HTTP boundary in both directions. IntakePanel holds ephemeral edits until the existing Editor accepts a validated import. No AI module participates in pricing or financial ranking. See [AI intake](AI_INTAKE.md).
 
 ## Phase 5 reports
 
@@ -76,3 +76,9 @@ The calculator passes the original validated analysis to Share. POST /api/report
 ## Phase 6.3
 
 LeadForm is a sibling of the private calculator dashboard. It receives no report data. Shared Zod validation, same-origin checks, bounded JSON and client digests protect POST /api/leads. The server-only route passes credentials to the Supabase transport and schedules a best-effort Next.js after callback only for a new committed notification ticket. Admission, notification claim and token-checked settlement are independent database transactions. No transaction stays open during a provider request. See [LEADS.md](LEADS.md).
+
+## Phase 6.4.1B · Request and spending controls
+
+All POST routes use the shared origin and identity rules in src/server/request-guards.ts. Production clients are identified by feature-scoped HMACs. The production intake route gates the provider call on a durable ticket. RPCs serialize ledger changes, while no database lock is held during generation. A 120-second database lease bounds concurrent admissions across workers beyond the 90-second function budget. It is independent of the financial hold. The existing engine still calculates workload costs separately.
+
+Static App Router output retains inline Next.js bootstrap and chart styles under a same-origin CSP. Framing, objects, camera, microphone and geolocation are disabled and the application sends no referrer. The CSP complements input validation and escaping. A nonce-based script policy would require a separate rendering and performance review.

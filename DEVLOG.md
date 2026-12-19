@@ -83,3 +83,7 @@ The operator verified hosted publication and incognito reads without local stora
 ## Phase 6.3 · 2026-12-19
 
 Kept report-linked records intact and introduced a distinct standalone consent constraint. Reused the bounded body reader and extracted sharing's request guards. Chose native fetch with a fixed plain-text owner template. The sender setting was present but blank locally, so blank now uses the requested development sender when explicitly enabled. Moved notification work outside the HTTP acknowledgment path. Claims are single-use and uncertain sends stay blocked. A synthetic local server test confirmed the post-response callback runs and repeat admission does not schedule another send.
+
+## Phase 6.4.1B
+
+Chose a new mandatory admission RPC so an older hosted schema fails closed. Reused the original financial reservation and settlement functions. A short slot timeout prevents a dead worker from holding capacity indefinitely while unresolved financial holds remain charged. Kept the 60-second provider deadline and allowed for both database calls in the 85-second browser timeout. Used feature-separated HMACs and a canonical HTTPS origin. CI now includes pull requests, dependency and secret scanning, local PostgreSQL and a production build. No provider SDK was added.

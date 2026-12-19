@@ -20,7 +20,7 @@ Routes live in src/app, shared and calculator components in src/components, cont
 
 In /calculator choose **Describe with AI**. Use an example or type a non-sensitive workload. Extraction sends the submitted description to Google Gemini. Review suggestions, fill missing values and confirm to import. The manual form and calculations remain available without a key.
 
-The default model is gemini-3.5-flash-lite. Plain generation succeeded, but live structured extraction still needs verification after a provider rejection. For paid local testing, see [AI_INTAKE.md](AI_INTAKE.md) and .env.example. Use a restricted development key, confirm rates first and restart npm run dev. Production requests fail closed pending durable budget and client controls. Automated tests use mocks.
+The default model is gemini-3.5-flash-lite. For authorized local testing see [AI_INTAKE.md](AI_INTAKE.md). Use a restricted development key and restart npm run dev. The operator previously verified local extraction. Production AI stays off pending the fourth migration, hosted admission tests and approval. Automated tests use mocks.
 
 ## Decisions
 
@@ -66,4 +66,8 @@ Calculate savings, choose **Share report**, review the public fields and confirm
 
 ## Phase 6.3 · Optional contact
 
-After calculation, expand **Want help reducing your AI costs?** to request contact in the fictional demo. All analysis and exports work independently. See [LEADS.md](LEADS.md) for the third migration, contact consent, production proxy requirements, optional owner-only Resend configuration and synthetic acceptance steps. Hosted lead verification is pending.
+After calculation, expand **Want help reducing your AI costs?** to request contact in the fictional demo. See [LEADS.md](LEADS.md). The operator confirmed the first three hosted migrations, owner notification, consent validation and duplicate suppression. These checks predate Vercel verification.
+
+## Phase 6.4.1B · Production preparation
+
+Read [DEPLOYMENT.md](DEPLOYMENT.md) before configuring Vercel. Cloud writes in production require the canonical origin, verified platform ingress and per-feature trust settings. Use npm run dev for local integration. The fourth migration is prepared locally only. Keep AI_PRODUCTION_ENABLED=false until hosted verification. LEAD_EMAIL_ENABLED controls notifications separately.

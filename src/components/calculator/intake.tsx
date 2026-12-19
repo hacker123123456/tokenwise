@@ -42,7 +42,7 @@ export function IntakePanel({ existing, cancel, accept }: Props) {
     try {
       const response = await fetch("/api/ai/extract-workloads", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(70000)]),
+        body: JSON.stringify(parsed.data), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(85000)]),
       });
       const body = await response.json();
       if (typeof body?.error === "string") {

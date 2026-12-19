@@ -1,3 +1,4 @@
+import { sameOrigin } from "../request-guards";
 import { limitedJSON } from "../limited-json";
 import { z } from "zod";
 import { intakeRequest } from "@/validation/intake";
@@ -58,7 +59,7 @@ export type Dependencies = {
 
 export async function handle(request: Request, deps: Dependencies) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return error(403, "Use the calculator on this site.");
+  if ((origin || deps.env.NODE_ENV === "production") && !sameOrigin(request, deps.env)) return error(403, "Use the calculator on this site.");
   if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
     return error(415, "Send a JSON description.");
   }
@@ -143,6 +144,7 @@ export async function handle(request: Request, deps: Dependencies) {
     return result ? finish("success", reply(200, result)) :
       finish("empty", error(422, "No workloads found. Include request volume and model details."));
   } catch {
+    if (failure === "guard") return finish("guard", error(503, "Usage safeguards unavailable. Use manual entry."));
     if (signal?.aborted) return finish("timeout", error(504, "Gemini timed out. Retry or use manual entry."));
     return finish(failure, error(502, "Could not verify the extraction. Simplify the description or use manual entry."));
   }
