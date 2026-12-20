@@ -1,6 +1,18 @@
-# TokenWise · Phase 6.4.3 protected Vercel checklist
+# TokenWise · Phase 6.4.2 production ingress closure
 
-**Planned only.** Deployment requires separate approval. Phase 6.4.2 passed local safeguard tests. The operator verified the fourth hosted migration, permissions and idle ledger [read-only](SUPABASE.md). Do not apply migrations or run synthetic hosted admissions. Production ingress, gateway admission, live Gemini extraction and settlement remain unverified.
+**Operator-verified on 2026-12-20.** The authenticated production run on https://tokenwise-sigma.vercel.app passed the baseline, synthetic challenge and Chrome dispatch comparison against deployment b1bca68. The effective single forwarding address matched the baseline, the supplied marker was absent and the secondary Vercel header agreed when present. The production metadata and canonical Host and Origin checks passed. Only pass/fail evidence is retained in [TESTS.md](TESTS.md).
+
+AI proxy trust was intentionally disabled. The AI identity guard refused admission as expected and the secret passed its format check. Gemini generation and hosted AI settlement remain unverified. Keep AI and lead notifications disabled. The operator previously verified the [hosted migrations and permissions](SUPABASE.md). Do not replay migrations.
+
+## Pending operator cleanup after approval
+
+1. Keep Vercel Authentication on **All Deployments**. Recheck protection exceptions, bypasses and share links. Identify every build containing the diagnostic, including previous deployments and aliases. Record each build's UTC cutoff privately before removing its settings.
+2. Before an approved push can trigger a build, remove only `INGRESS_CHECK_ENABLED`, `INGRESS_CHECK_TOKEN`, `INGRESS_CHECK_SEAL_KEY` and `INGRESS_CHECK_EXPIRES_AT` under Project → Settings → Environment Variables. Check Production and any accidental overrides. Preserve existing proxy trust and unrelated credentials. Confirm `AI_PRODUCTION_ENABLED=false` and `LEAD_EMAIL_ENABLED=false`.
+3. Deploy the reviewed cleanup only after approval. Verify the new production route manifest omits the diagnostic and an authenticated empty POST to `/api/internal/ingress-check` returns 404 without a token. An unauthenticated SSO challenge alone cannot demonstrate removal. Check that the canonical domain points to this build. Record this protected AI-disabled build as the rollback target.
+4. Old builds retain their original settings. Keep their URLs protected and remove obsolete aliases. The diagnostic checks its UTC cutoff on every request and refuses expired runs before authorization. Its 60-second cookie lifetime is separate. After each cutoff, expect an authenticated, token-free POST to return 404. A host mismatch can cause 403 before expiry. If a cutoff is unknown or a route remains available, keep access blocked and retire that deployment after approval. Never extend the window or promote an old diagnostic build. Discard temporary operator credentials.
+5. Keep protection on for the [controlled Gemini smoke test](AI_INTAKE.md#phase-65-controlled-production-smoke-test). Do not reuse the diagnostic for AI activation. Repeat ingress verification if the canonical host, proxy chain or forwarding policy changes.
+
+The following initial setup guidance applies to fresh installations. Preserve the current production configuration during closure.
 
 ## 0. Protect production before the first release
 
@@ -48,7 +60,7 @@ Generate each HMAC secret independently with a password manager using at least 3
 
 ## 3. Ingress and operational controls
 
-- [ ] Confirm [Vercel request header handling](https://vercel.com/docs/headers/request-headers) for the actual domain. Vercel documents overwriting X-Forwarded-For. The application accepts one IP only and rejects conflicting X-Vercel-Forwarded-For. It ignores X-Real-IP and Forwarded in Vercel production. HMACs include a feature prefix. Non-Vercel development proxies must replace X-Real-IP, prevent direct access and explicitly opt in. Forwarded headers alone never authenticate a request.
+- [x] Confirm [Vercel request header handling](https://vercel.com/docs/headers/request-headers) for the actual domain. Vercel documents overwriting X-Forwarded-For. The application accepts one IP only and rejects conflicting X-Vercel-Forwarded-For. It ignores X-Real-IP and Forwarded in Vercel production. HMACs include a feature prefix. Non-Vercel development proxies must replace X-Real-IP, prevent direct access and explicitly opt in. Forwarded headers alone never authenticate a request.
 - [ ] In a controlled environment confirm that the platform overwrites client-supplied values and that Host and Origin match SITE_URL. Compare admission outcomes without logging addresses or digests. Verify unknown origins, missing header and multiple-address cases fail. Keep writes off if the trust boundary cannot be established.
 - [ ] Use available edge controls and traffic alerts on /api/* and /share/* to bound repeated rejected traffic and reads. Database quotas meter admitted writes, not every incoming request. Review available controls before opening public traffic. Do not purchase upgrades.
 - [ ] Restrict infrastructure log access and retention. Redact authorization headers, request bodies, provider responses, personal information and full /share/ paths. The public slug is a bearer secret. Check security headers, no-store on shared pages, HTTPS and HSTS on the final host. The baseline CSP allows inline bootstrap and chart styles. It is not a nonce-based XSS defense.
@@ -59,7 +71,7 @@ Generate each HMAC secret independently with a password manager using at least 3
 
 - [ ] From an unsigned browser, verify that the production domain, deployment URL and aliases challenge or deny access to pages and APIs. Check the calculator, report routes and API paths without submitting data. Stop on any bypass.
 - [ ] With approved access, check mobile and desktop manual calculation, scenario edits, local report reload, CSV, print and disabled AI fallback. Verify no provider traffic or hosted writes.
-- [ ] Before trusting any proxy, use authorized platform diagnostics on harmless requests to compare baseline and deliberately supplied forwarding headers at direct ingress. Confirm replacement of X-Forwarded-For, agreement with X-Vercel-Forwarded-For when present and canonical Host and Origin. Retain only pass/fail results. Disabled endpoints alone cannot prove header replacement. Leave trust flags false if evidence is unavailable.
+- [x] Verified on the canonical production domain on 2026-12-20. Before trusting any new proxy, use authorized platform diagnostics on harmless requests to compare baseline and deliberately supplied forwarding headers at direct ingress. Confirm replacement of X-Forwarded-For, agreement with X-Vercel-Forwarded-For when present and canonical Host and Origin. Retain only pass/fail results. Disabled endpoints alone cannot prove header replacement. Leave trust flags false if evidence is unavailable.
 - [ ] On failure keep protection enforced, stop promotion and pause automatic redeploys. Restore the recorded protected deployment with disabled integrations. For a first release with no safe target, restrict access and take the failed deployment offline. Verify the production and generated URLs again.
 - [ ] Check the restored build's own environment. If needed, redeploy the reviewed commit with all five flags false and credentials omitted after approval. Restrict older URLs and seek separate authorization to disable any exposed keys. Preserve ledger rows, reservations, reports and leads. Never reverse migrations or refund uncertain usage during rollback.
 

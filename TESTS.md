@@ -167,4 +167,21 @@ The disposable PostgreSQL suite passed. With $0.974604 charged and expired slots
 
 **Hosted read-only.** The operator confirmed migration four, nine protected private tables, ten correctly restricted functions and the idle $1 ledger. See [the recorded snapshot](SUPABASE.md). No synthetic hosted admission was performed.
 
-**Pending live verification.** Protected Vercel access, actual ingress behavior and one separately approved end-to-end extraction through hosted admission, settlement and editable review remain outstanding. The application cap cannot guarantee provider charges.
+**At the original checkpoint.** Protected Vercel access, actual ingress behavior and one separately approved end-to-end extraction through hosted admission, settlement and editable review remain outstanding. The application cap cannot guarantee provider charges.
+
+## Phase 6.4.2 · Production ingress closure · 2026-12-20
+
+**Actual production evidence.** The operator used authenticated Chrome on the canonical Vercel production domain with diagnostic deployment `b1bca68` and the locally updated helper. The operator reported the following results.
+
+| Check | Result |
+|---|---|
+| Baseline | PASS |
+| Synthetic forwarding challenge through production | PASS |
+| Browser dispatch and baseline comparison | PASS |
+| AI proxy intentionally disabled | True |
+| AI identity accepted | False |
+| AI secret format valid | True |
+
+The production challenge used synthetic input on the real network path. The helper confirmed outgoing dispatch and the server saw the same valid effective identity as the baseline. The check did not establish active AI identity acceptance, provider access or settlement.
+
+**Local evidence.** Earlier mocked Next.js tests and loopback Chrome checks exercised the temporary diagnostic, dispatch, authorization, expiry and failure handling. These checks alone could not establish production forwarding. The temporary suite (35 cases), route and local helper were removed together. The remaining 222 tests in 22 files passed, including the permanent guard and durable admission tests. No live service calls were needed.

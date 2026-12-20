@@ -97,3 +97,9 @@ Added default-off production intake, durable admission, slot limits, canonical o
 ### Phase 6.4.2 · Final safeguard checkpoint
 
 All 192 tests across 21 files passed. In disposable PostgreSQL, 24 simultaneous requests competed for the final $0.025396. One succeeded, 23 received budget refusals and the ledger reached exactly $1. The operator confirmed migration four and the hosted read-only audit in SUPABASE.md. No synthetic hosted admission, deployment, paid call or email occurred in this phase. The protected 6.4.3 checklist is ready for review.
+
+### Phase 6.4.2 · Production ingress closure · 2026-12-20
+
+The operator verified baseline, challenge and browser dispatch comparison on the canonical protected Vercel deployment b1bca68. AI trust stayed off, identity admission was refused as intended and the AI secret passed format validation. See [production evidence and separate local coverage](TESTS.md).
+
+Removed the temporary ingress route, its tests and the local Chrome helper from the working tree. All 222 remaining Vitest tests passed. Permanent guards and accounting remain unchanged. Hosted variable removal, cleanup release and old deployment retirement await approval. The [Gemini runbook](AI_INTAKE.md#phase-65-controlled-production-smoke-test) requires separate approval for a single request.
