@@ -4,7 +4,7 @@ TokenWise helps developers, founders and engineering leads estimate what they sp
 
 [GitHub repository](https://github.com/hacker123123456/tokenwise) · [Vercel deployment](https://tokenwise-sigma.vercel.app) · [Calculator](https://tokenwise-sigma.vercel.app/calculator)
 
-**Release status, December 20, 2026.** Vercel Authentication restricts access. Public evaluation and social crawler access are pending. Production AI, visitor report email and owner notifications are disabled. The operator verified hosted saving, sharing, visible privacy, consultation requests and price-drop registration through Phase 7.2. Phase 7.3 social cards passed local verification. The latest deployment revision has not been independently confirmed here.
+**Release status, December 20, 2026.** The canonical production website is publicly accessible. Manual calculations, report sharing, dynamic social preview images, consultation requests and price-drop registration have been verified in production. The landing page achieved 100 in all four Lighthouse categories on mobile and desktop. Production AI, visitor report email and owner notifications remain disabled pending final verification. Historical deployment security checks and third-party social crawler verification remain pending.
 
 ## Quick start
 
@@ -61,16 +61,48 @@ For local integrations, copy `.env.example` to an ignored `.env.local` if one do
 4. **Local drafts first.** Most calculations require no server storage. Clearing site data removes drafts and local reports, and shared devices require care.
 5. **Recompute before publication.** Server validation costs a second calculation but keeps client-supplied totals and private labels out of shared snapshots.
 
-## Screenshots and demo
 
-No screenshot files or demo URL are included yet. Capture real screens with synthetic workloads and remove personal details before submission.
+## Product Screenshots
 
-| Required asset | Planned view | Status |
-|---|---|---|
-| Screenshot 1 | Landing page and labelled example | Awaiting capture |
-| Screenshot 2 | Multi-line workload review | Awaiting capture |
-| Screenshot 3 | Savings dashboard with model comparison and charts | Awaiting capture |
-| Demo video | Manual workflow, AI review or fallback, results and sharing | Recording and accessible link pending |
+### Landing Page
+![TokenWise landing page](docs/screenshots/landing-page.png)
+
+### Workload Calculator
+![Workload calculator](docs/screenshots/calculator.png)
+
+### Savings Summary
+![Savings summary](docs/screenshots/savings-summary.png)
+
+### Results Dashboard
+![Results dashboard](docs/screenshots/optimization-recommendations.png)
+
+### Optimization and Workload Analysis
+![Workload analysis](docs/screenshots/workload-analysis.png)
+
+### Public Read-Only Report
+![Shared report](docs/screenshots/shared-report.png)
+
+## Lighthouse Performance
+
+The production landing page was tested using Google PageSpeed Insights on December 20, 2026.
+
+| Category | Mobile | Desktop |
+|---|---:|---:|
+| Performance | 100 | 100 |
+| Accessibility | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 100 | 100 |
+
+### Mobile
+![Mobile Lighthouse results](docs/screenshots/lighthouse-mobile.png)
+
+### Desktop
+![Desktop Lighthouse results](docs/screenshots/lighthouse-desktop.png)
+
+These scores represent laboratory measurements of the landing page, not real-user performance across the entire application.
+## Demo Video
+
+Demo recording and public video link pending.
 
 ## Verification and project record
 
