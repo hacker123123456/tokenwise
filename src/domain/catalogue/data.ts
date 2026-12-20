@@ -1,6 +1,6 @@
 import type { Batch, Cache, Condition, Model, Pricing, Rates, Source } from "./types";
 
-const checked = "2026-12-15";
+const checked = "2026-12-20";
 const standard = { kind: "standard" } as const;
 const inputAbove = (above: number): Condition => ({ kind: "input", above });
 const rates = (input: number, output: number): Rates => ({ input, output });

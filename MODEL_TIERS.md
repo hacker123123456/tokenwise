@@ -40,3 +40,11 @@ Product labels are catalogue-relative. Fable and Opus are both high-end choices.
 ## Phase 3 selection policy
 
 Only listed alternatives with verified prices and compatible context, input and output limits qualify. Positive output requires a known alternative output cap. Frontier workloads stay on the current model. Good enough requires general or advanced task evidence. Cheapest permits focused evidence too. Missing evidence excludes the pair. Benchmark evidence permits a trial. As of Phase 3.1 it stays conditional until workload fit is explicitly validated. Engineering judgment stays conditional. Neither establishes equivalence. The separate easy-request routing pilot permits focused evidence on smaller models for non-frontier workloads. DeepSeek still lacks a distinct third tier. No placements or scores changed.
+
+## Submission-week evidence review · 2026-12-20
+
+Rechecked the linked model pages and provider listings for the selected text endpoints. The product column describes relative positions within this selection. Task letters remain engineering assessments unless marked B. No new benchmark runs or workload-specific quality validations were performed. The [Groq GPT-OSS 120B model card](https://console.groq.com/docs/model/openai/gpt-oss-120b) still lists SWE-Bench Verified, supporting a conditional coding comparison only.
+
+- [OpenAI](https://developers.openai.com/api/docs/models), [Anthropic](https://platform.claude.com/docs/en/models/overview), [Gemini](https://aistudio.google.com/docs/pricing) and [Mistral](https://docs.mistral.ai/models) have distinct entries in each selected product tier. Mistral Small 4 and Ministral 3B aliases refer to the versions in the table.
+- [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing/) and [release notes](https://api-docs.deepseek.com/updates/) list two distinct direct text products. Both retired Flash aliases resolve to V4.1-Flash-1214 at the Flash rate. Another host, pricing window or reasoning setting would not establish a third direct model. The assignment's middle tier remains unmet here.
+- [Groq](https://console.groq.com/docs/models) offers a preview middle entry and a quote-only Llama endpoint. The three labels do not establish three generally available, publicly priced production tiers. Conditional comparisons still exclude preview and unpriced candidates.

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { catalogue } from "@/domain/catalogue/data";
 import { batchAvailability, cacheAvailability, compatible, listProviders, modelById, modelsFor, pricingFor, verified } from "@/domain/catalogue";
@@ -56,4 +57,27 @@ it("retains prompt thresholds and time bands without conflating them", () => {
 it("does not infer task quality from a flagship label", () => {
   expect(qualityFor("gpt-6.3-astra", "summary").tier).toBe("unrated");
   expect(qualityFor("gpt-6.3-astra", "code").evidence).toBe("judgment");
+});
+
+it("reconciles product tiers, source dates and every rate band with the registers", () => {
+  const register = readFileSync("PRICING_SOURCES.md", "utf8").split("\n");
+  const tiers = readFileSync("MODEL_TIERS.md", "utf8");
+  const pair = (rates: {input:number; output:number}) => rates.input + " / " + rates.output;
+  for (const {id, source, tier, pricing} of catalogue) {
+    const link = "[" + id + "](" + source.modelUrl + ")";
+    expect(tiers).toContain("| " + link + " | " + tier + " |");
+    const rows = register.filter(line => line.startsWith("| " + link + " |"));
+    expect(rows).toHaveLength(pricing.length);
+    pricing.forEach(({condition,rates,cache,batch},i) => {
+      const cells = rows[i].split(" | ");
+      expect(cells[1]).toBe(condition.kind === "input" ? "> " + condition.above :
+        condition.kind === "schedule" ? condition.period : "base");
+      expect(cells[2]).toBe(rates ? pair(rates) : "unavailable");
+      const unknown = cache.status === "unsupported" ? "unsupported" : "unknown";
+      expect(cells[3]).toBe(String(cache.read ?? unknown));
+      expect(cells[4]).toBe(cache.writes?.map(w => w.retention + " " + w.rate).join(", ") ?? unknown);
+      expect(cells[5]).toBe(batch.rates ? pair(batch.rates) : batch.status === "supported" ? "unavailable" : batch.status);
+      expect(cells[6]).toBe("[" + source.checked + "](" + source.pricingUrl + ") |");
+    });
+  }
 });

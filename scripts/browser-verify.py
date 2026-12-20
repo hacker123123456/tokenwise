@@ -67,6 +67,12 @@ def exercise(page, url):
         expect(button(page, "Close menu")).to_have_attribute("aria-expanded", "true")
         page.keyboard.press("Escape")
         expect(menu).to_be_focused()
+    expect(page.get_by_text("Mock social proof", exact=False)).to_be_visible()
+    expect(page.get_by_role("link", name="Calculate my savings")).to_be_visible()
+    for summary in page.locator("#faq summary").all():
+        summary.press("Enter")
+        expect(summary.locator("..").locator("p")).to_be_visible()
+        fits(page)
     page.get_by_role("main").get_by_role("link", name="Enter workloads").click()
     groups = page.get_by_role("group")
     expect(groups).to_have_count(1)

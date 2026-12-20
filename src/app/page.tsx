@@ -10,22 +10,23 @@ import { Container } from "@/components/ui/container";
 export default function Home() {
   return <>
     <section className="hero">
-      <Container className="grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.15fr_1fr]">
+      <Container className="grid items-center gap-10 py-12 md:py-24 lg:grid-cols-[1.15fr_1fr]">
         <div>
           <p className="eyebrow flex items-center gap-3"><span className="h-0.5 w-8 bg-teal-600" />Free LLM cost optimizer</p>
           <h1 className="my-6 text-[clamp(3.2rem,6vw,5.25rem)] leading-[1.02] font-semibold tracking-[-.065em]">{hero.headline[0]} <br/><span className="text-teal-700">{hero.headline[1]}</span></h1>
           <p className="max-w-md text-lg leading-relaxed text-slate-600">{hero.subheadline}</p>
           <div className="mt-8 flex flex-wrap items-center gap-6">
             <Link href={site.calculator.href} className={buttonClasses({ size: "lg" })}>{hero.cta} <ArrowRight size={19} aria-hidden /></Link>
-            <a href={site.nav[0].href} className="text-sm font-semibold">{site.nav[0].label} ↓</a>
+            <a href={site.nav[0].href} className="inline-flex min-h-11 items-center text-sm font-semibold">{site.nav[0].label} ↓</a>
           </div>
+          <p className="mt-3 text-sm text-slate-600">No email or API key needed to calculate.</p>
         </div>
         <Preview />
       </Container>
     </section>
     <section id="steps" className="py-20">
       <Container>
-        <p className="eyebrow">Calculator preview</p>
+        <p className="eyebrow">Three steps</p>
         <h2>How it works</h2>
         <div className="mt-10 grid gap-10 md:grid-cols-3">
           {steps.map(({ icon: Icon, title, text }, index) => <article key={title}>
@@ -52,12 +53,24 @@ export default function Home() {
         </ul>
       </Container>
     </section>
+    <section aria-labelledby="example-team" className="border-b border-teal-100 bg-teal-50">
+      <Container className="grid items-center gap-6 py-10 md:grid-cols-[1fr_2fr]">
+        <div>
+          <p className="eyebrow">Mock social proof · fictional example</p>
+          <h2 id="example-team" className="text-2xl md:text-3xl">Northstar Support</h2>
+        </div>
+        <p className="leading-relaxed text-slate-700">In this example, a support team uses TokenWise to compare live chat with overnight ticket tagging. The team can test batch pricing on tags while keeping chat responses immediate.</p>
+      </Container>
+    </section>
     <section id="faq" className="mx-auto max-w-3xl px-6 py-20">
       <p className="eyebrow">FAQ</p><h2 className="mb-8">Frequently asked questions</h2>
       {faq.map(([question, answer]) => <details key={question} className="group border-b border-slate-200">
-        <summary className="flex cursor-pointer items-center justify-between gap-4 py-5 font-semibold">{question}<Plus aria-hidden className="shrink-0 group-open:rotate-45" size={19}/></summary>
+        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-4 py-5 font-semibold">{question}<Plus aria-hidden className="shrink-0 group-open:rotate-45" size={19}/></summary>
         <p className="pb-5 leading-relaxed text-slate-600">{answer}</p>
       </details>)}
+      <div className="mt-10 text-center">
+        <Link href={site.calculator.href} className={buttonClasses({ size: "lg" })}>Calculate my savings <ArrowRight size={19} aria-hidden /></Link>
+      </div>
     </section>
   </>;
 }

@@ -191,3 +191,13 @@ The production challenge used synthetic input on the real network path. The help
 - `npm run test` runs 231 tests across 23 files. `tests/database/conversions.test.tsx` covers trusted URL construction, private projections, invalid submissions, duplicate and suppressed sends, provider acceptance and failures, sender validation, model preferences and exact monthly thresholds. Existing `tests/database/leads.test.tsx` covers the independent owner workflow.
 - `bash tests/database/postgres.sh` applies the fifth migration to a disposable socket-only cluster. `tests/database/conversions.sql` verifies access restrictions, purpose-specific consent, preference persistence, public privacy, settlement and replay. The shell suite races 24 report requests and asserts one send claim.
 - Resend is mocked. No hosted migration, live visitor email or inbox delivery is established by these tests.
+
+## Phase 7.3 · Local social, landing and catalogue checks
+
+On 2026-12-20, `npm run test` passed 237 tests across 24 files. The earlier Phase 7.2 count is historical.
+
+- `tests/reports/social.test.ts` uses a mocked repository transport to test metadata, real PNG encoding and dimensions, privacy, expiry, invalid and missing records, outages, partial data and zero baselines.
+- `tests/catalogue.test.ts` compares the Markdown register and tier table against all catalogue IDs, price bands, source dates and links. It detects drift between files. External sources were reviewed separately.
+- `tests/landing.test.tsx` checks mock labelling, privacy disclosures and calculator links. The existing content tests cover word limits, five FAQs and navigation.
+- `scripts/browser-verify.py` passed at 375, 390, 393, 768, 1024 and 1440 CSS pixels in Chrome, including keyboard expansion and overflow checks for all FAQs.
+- A separate loopback production smoke test used synthetic data and a Twitterbot user agent. The HTML and 1200 × 630 PNG showed $25 monthly, $300 annual and 25% savings on a $100 baseline. The conditional trial was excluded. Invalid, missing and expired previews returned 404. No live crawler, deployed social network, hosted database or Lighthouse score was tested.

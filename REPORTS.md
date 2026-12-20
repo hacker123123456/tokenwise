@@ -37,3 +37,9 @@ For future authorized checks, use synthetic data only.
 5. With separate operator approval revoke only the test publication. Refresh in the other browser and verify the unavailable state. Simulate storage failure locally to check retry behavior.
 
 The shared view uses the executive metrics and a reduced workload breakdown. The detailed local ledgers, private names, free text and experiments are excluded. Server-side recalculation uses the catalogue at publication time. Old local archives cannot be published directly. Share links are bearer access and anyone who receives one can forward it. No user-facing revoke or link recovery exists yet.
+
+## Social cards
+
+A shared page and its 1200 × 630 PNG at `/share/[slug]/preview` each read the validated public snapshot. The page emits Open Graph and large-image Twitter metadata when SITE_URL is a canonical HTTPS origin. Use the public slug only in the route URLs. The preview shows supported monthly savings, the twelve-month projection and percentage, excluding conditional scenarios. Partial pricing is labelled. No baseline or missing prices produce explanatory text.
+
+The image route checks current publication visibility on every request and sends no-store headers. Missing, invalid, expired and revoked records have no card. Database outages return a temporary error for the image. External social networks can retain a fetched preview beyond revocation or expiry. Deployment protection can prevent crawlers reaching either URL.

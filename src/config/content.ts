@@ -2,7 +2,7 @@ import { ListPlus, SlidersHorizontal, ChartSpline } from "lucide-react";
 
 export const hero = {
   headline: ["Spend smarter", "on AI."],
-  subheadline: "See where your LLM budget goes and explore ways to cut costs while protecting the quality your tasks need.",
+  subheadline: "Compare LLM costs by workload and see how much you could save each month with batching, caching or a different model.",
   cta: "Enter workloads",
 } as const;
 
