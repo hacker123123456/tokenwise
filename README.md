@@ -77,3 +77,9 @@ No screenshot files or demo URL are included yet. Capture real screens with synt
 Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` and `git diff --check`. [TESTS.md](TESTS.md) lists the test cases, isolated database suite, browser checks and evidence limits.
 
 [Architecture](ARCHITECTURE.md) · [Reports](REPORTS.md) · [Gemini](AI_INTAKE.md) · [Prompts](PROMPTS.md) · [Build log](BUILD_LOG.md) · [Development decisions](DEVLOG.md) · [Retrospective and AI disclosure](RETRO.md)
+
+## Supplementary research
+
+[Simulated developer research](SIMULATED_CUSTOMER_RESEARCH.md) covers 11 locally validated workloads across three fictional interviews. [Genuine customer interviews](CUSTOMER_CONVERSATIONS.md) remain pending (0 of 3).
+
+One known limitation is independent rounding. In the backend example, displayed optimized cost and savings add up to one cent more than the baseline. Annual savings use unrounded values.
