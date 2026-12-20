@@ -102,7 +102,11 @@ The production landing page was tested using Google PageSpeed Insights on Decemb
 These scores represent laboratory measurements of the landing page, not real-user performance across the entire application.
 ## Demo Video
 
-Demo recording and public video link pending.
+Watch the TokenWise product demonstration, covering
+workload configuration, LLM cost calculations,
+optimization strategies and report generation.
+
+https://drive.google.com/file/d/1zkfEvfhQLqDbfmEpIU2nZQKr7KtbPsDb/view?usp=sharing
 
 ## Verification and project record
 
