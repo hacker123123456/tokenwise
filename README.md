@@ -8,7 +8,13 @@ Meterline’s free LLM cost optimizer for the Credex Web Development Intern Roun
 
 Tested with Node 26.13.0 and npm 11.20.0. Run `npm ci` and `npm run dev`, then open http://localhost:3000. No environment variables are required. Use `npm run build` followed by `npm start` for production mode.
 
-## Phase 5 · Current functionality
+## Phase 7.2 · Local results workflow
+
+After calculating, choose **Save and email my report** to publish a read-only report with consent. The result distinguishes a saved link from email acceptance or failure. Complete estimates above $1,000 in supported monthly savings offer a fictional Meterline call. Below $50, visitors can register a price-drop preference. No calls are booked and no automated monitoring runs.
+
+These changes require the [fifth migration](SUPABASE.md), currently local only. [Visitor email](LEADS.md) defaults off and requires a verified sender. The existing test sender cannot reach external recipients. Hosted release and external delivery are unverified. Earlier phase notes below describe historical checkpoints.
+
+## Phase 5 · Calculator
 
 TokenWise helps developers, founders and engineering leads describe LLM usage and check public text API rates. Open /calculator, load the labelled example or enter your own workloads, then select **Review workloads** and **Calculate savings**. The [cost engine](COST_ENGINE.md) compares monthly and annual spend locally. Check the coverage warning before using a subtotal. Cache scenarios and hypothetical offers are separate from the main estimate. Drafts stay in local browser storage. Use non-sensitive labels and reset the draft on shared devices.
 

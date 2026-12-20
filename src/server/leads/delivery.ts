@@ -50,3 +50,34 @@ export async function notify(db: Database, ticket: string, env: unknown, manual 
     return saved.ok && saved.value === true ? outcome : "unconfirmed";
   } catch { return "unconfirmed"; }
 }
+
+const visitorSettings = settings.pick({ RESEND_API_KEY:true, RESEND_FROM_EMAIL:true }).extend({
+  REPORT_EMAIL_ENABLED: z.literal("true"),
+  SITE_URL: z.url().refine(value => {
+    if (!URL.canParse(value)) return false;
+    const url = new URL(value);
+    return url.protocol === "https:" && url.href === url.origin + "/";
+  }),
+}).refine(c => !/@(?:.*\.)?resend\.dev$/i.test(c.RESEND_FROM_EMAIL));
+
+export function reportSender(env: unknown) {
+  const config = visitorSettings.safeParse(env);
+  if (!config.success) return null;
+  const { SITE_URL, RESEND_API_KEY, RESEND_FROM_EMAIL } = config.data;
+  return async (email: string, slug: string, ticket: string, send = fetch) => {
+    const url = new URL("/share/" + slug, SITE_URL);
+    try {
+      const res = await send("https://api.resend.com/emails", {
+        method:"POST", redirect:"error", cache:"no-store", signal:AbortSignal.timeout(7000),
+        headers:{ "Content-Type":"application/json", Authorization:"Bearer " + RESEND_API_KEY,
+          "Idempotency-Key":"tokenwise-report/" + ticket },
+        body:JSON.stringify({ from:"TokenWise <" + RESEND_FROM_EMAIL + ">", to:[email],
+          subject:"Your TokenWise report",
+          text:"Open your read-only report: " + url.href + "\nAnyone with this link can see the estimates. It expires 30 days after publication." }),
+      });
+      if (res.ok && z.object({ id:z.string().min(1) }).safeParse(await res.json()).success) return "accepted";
+      if ([400,401,403,422,429].includes(res.status)) return "failed";
+    } catch { /* Ambiguous responses must never trigger a second send. */ }
+    return "uncertain";
+  };
+}

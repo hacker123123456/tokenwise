@@ -111,3 +111,13 @@ test "$(grep -hx budget "$tmp"/result* | wc -l | tr -d ' ')" = 23
 test "$(sql -c 'select charged_micro from tw_private.ai_days')" = 1000000
 echo "PASS concurrent final hold at the durable dollar ceiling"
 sql -f scripts/verify-ai-readonly.sql
+
+sql -f supabase/migrations/20261220000100_report_email.sql
+sql -c 'truncate tw_private.lead_events,tw_private.publication_events'
+sql -f tests/database/conversions.sql
+payload=$(sql -c "select snapshot from tw_private.reports limit 1")
+key=$(sql -c "select gen_random_uuid()")
+race "select tw_admit_lead(null,'race@example.invalid',null,null,null,true,repeat('5',64),false,'report',null,null,'$payload','$key',repeat('6',64),true) ? 'token'"
+test "$(grep -hx t "$tmp"/result* | wc -l | tr -d ' ')" = 1
+test "$(grep -hx f "$tmp"/result* | wc -l | tr -d ' ')" = 23
+echo "PASS conversion consent, alert preferences, privacy and concurrent report email claims"

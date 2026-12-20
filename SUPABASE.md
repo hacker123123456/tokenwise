@@ -1,6 +1,12 @@
 # Supabase foundation
 
-## Phase 6.4.2 · Current hosted state
+## Phase 7.2 · Pending fifth migration
+
+[20261220000100_report_email.sql](supabase/migrations/20261220000100_report_email.sql) extends private leads with purpose and model preferences. It replaces the admission RPC with compatible default arguments and extends token-checked settlement to report sends. Publication uses the existing snapshot checks and rate limits. Owner claims remain restricted to standalone contact requests. Only the service role can invoke admission. No direct grants or new public read routes are required.
+
+Tested on disposable PostgreSQL only. After separate approval, apply just this fifth migration to the existing four-migration installation before deploying the updated forms. Verify the expanded signature in the Data API, private grants and access, and use the [lead verification steps](LEADS.md). Report-linked leads must be removed under the retention policy before deleting their reports because the existing foreign key restricts deletion.
+
+## Phase 6.4.2 · Historical hosted state
 
 All four migrations are applied. Do not run historical setup instructions on this project. The operator ran [the read-only audit](scripts/verify-ai-readonly.sql) manually. All nine private tables have RLS. None of anon, authenticated or service_role has direct private schema or table access. All ten public tw_ routines use SECURITY DEFINER and an explicitly empty search_path. Neither browser role can execute them. The service role can execute nine, excluding tw_reserve.
 

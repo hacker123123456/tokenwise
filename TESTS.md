@@ -185,3 +185,9 @@ The disposable PostgreSQL suite passed. With $0.974604 charged and expired slots
 The production challenge used synthetic input on the real network path. The helper confirmed outgoing dispatch and the server saw the same valid effective identity as the baseline. The check did not establish active AI identity acceptance, provider access or settlement.
 
 **Local evidence.** Earlier mocked Next.js tests and loopback Chrome checks exercised the temporary diagnostic, dispatch, authorization, expiry and failure handling. These checks alone could not establish production forwarding. The temporary suite (35 cases), route and local helper were removed together. The remaining 222 tests in 22 files passed, including the permanent guard and durable admission tests. No live service calls were needed.
+
+## Phase 7.2 · Local conversion verification
+
+- `npm run test` runs 231 tests across 23 files. `tests/database/conversions.test.tsx` covers trusted URL construction, private projections, invalid submissions, duplicate and suppressed sends, provider acceptance and failures, sender validation, model preferences and exact monthly thresholds. Existing `tests/database/leads.test.tsx` covers the independent owner workflow.
+- `bash tests/database/postgres.sh` applies the fifth migration to a disposable socket-only cluster. `tests/database/conversions.sql` verifies access restrictions, purpose-specific consent, preference persistence, public privacy, settlement and replay. The shell suite races 24 report requests and asserts one send claim.
+- Resend is mocked. No hosted migration, live visitor email or inbox delivery is established by these tests.

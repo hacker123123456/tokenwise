@@ -1,6 +1,29 @@
-# Optional review requests
+# Results and contact requests
 
-## What happens
+## Phase 7.2 · Local implementation
+
+Use the fifth migration in [SUPABASE.md](SUPABASE.md) before deploying the new forms. It has only been tested on disposable PostgreSQL. Hosted visitor email has not been tested. Keep both email switches off until separately authorized.
+
+After results, **Save and email my report** requires an email and affirmative consent to publish and send the link. The server recomputes the original estimate and publishes a 30-day read-only snapshot. Anyone with the link can see models, volumes and estimates once deployment protection allows access. Contact information, model preferences and workload labels stay out of the snapshot. The contact record is linked privately by report ID. A saved link remains usable even if email fails. Expiry limits access and does not delete the database rows.
+
+For complete estimates use supported monthly savings before rounding. Over $1,000 offers a fictional Meterline call request with contact consent. No appointment is booked. Below $50, including zero, the separate opt-in stores the selected model IDs for future price-drop emails. No monitoring or alerts run. Exactly $50 and $1,000 and incomplete estimates get the standard review option. Company, role and monthly spend band are optional across forms.
+
+All purposes share the existing lead limits of three admissions per client and twenty globally per hour. Report requests also use the share limits. The database serializes admission, records the consent timestamp and notice version, and issues one visitor send claim with the publication. A repeated key for the same recipient returns the existing link. An identical snapshot and recipient under a different key within 24 hours can create a new link but cannot trigger another send after an attempt. A suppressed request has no send attempt. A crash after claiming can leave a sending row. Investigate privately before any manual action. The owner retry script cannot claim report emails.
+
+The report response includes the slug and an email status. Accepted means Resend acknowledged the request. Failed means an explicit rejection. Suppressed means sending was disabled or misconfigured. Duplicate means no further send was made. Uncertain means the outcome or settlement could not be confirmed. No state proves inbox delivery. Transport failures before a receipt should be retried from the same form to reuse its key.
+
+### Visitor configuration
+
+Set REPORT_EMAIL_ENABLED=true only with an approved Resend sending key, RESEND_FROM_EMAIL on a verified domain, and SITE_URL set to the canonical HTTPS origin without a path. A missing sender or the Resend test domain suppresses visitor sends. Never use a caller-supplied link. Production needs both LEAD and SHARE trusted ingress settings and independent HMAC secrets. LEAD_EMAIL_ENABLED and LEAD_NOTIFICATION_EMAIL separately control owner notifications for reviews and call requests. Alerts and report emails never trigger these notifications.
+
+### Manual verification after separate authorization
+
+1. Use synthetic data in a disposable environment. With both switches off, submit a report and check the saved link, suppressed notice and absence of contact information on the shared page.
+2. Verify that missing consent and invalid email prevent submission. Try the optional company, role and spend band. Check purpose, timestamp and preferences privately. Verify alert signup produces no outbound email.
+3. With approved external test delivery, inspect the trusted URL in a controlled mailbox and check receipt separately from provider acceptance. Retry the same request and verify one send. Simulate rejection and timeout with mocks.
+4. Verify the separate review and consultation owner flow with visitor sending disabled. Do not use production data or send emails without approval.
+
+## Standalone review and consultation requests
 
 After calculating, expand **Want help reducing your AI costs?** The fictional Meterline demo is optional. Name, contact email and affirmative contact consent are required. Company, role and message are optional. The user can leave the panel closed and still use all calculator, export, sharing and local report features. No marketing subscription, consulting commitment, automatic report attachment or email to the submitter is created.
 

@@ -28,7 +28,7 @@ def production_server():
     with subprocess.Popen(["node", "node_modules/next/dist/bin/next", "start",
                            "-H", host, "-p", str(port)], cwd=ROOT,
                           env={**os.environ, "AI_PRODUCTION_ENABLED": "false", "GEMINI_API_KEY": "",
-                               "LEAD_EMAIL_ENABLED": "false", "RESEND_API_KEY": "",
+                               "LEAD_EMAIL_ENABLED": "false", "REPORT_EMAIL_ENABLED": "false", "RESEND_API_KEY": "",
                                "SUPABASE_URL": "", "SUPABASE_SERVICE_ROLE_KEY": ""}) as server:
         try:
             for _ in range(100):
@@ -199,7 +199,7 @@ def financial_checks(page):
     expect(page.get_by_role("heading", name="Savings estimate")).to_be_focused()
     for amount in ("$1,300.00", "$975.00", "$325.00", "$437.00", "$112.00"):
         expect(results).to_contain_text(amount)
-    results.locator("summary").first.press("Enter")
+    results.locator("summary").filter(has_text="Token accounting").first.press("Enter")
     expect(results.get_by_text("No hits", exact=False).first).to_be_visible()
     expect(results).to_contain_text("Cache creation costs extra")
     fits(page)
@@ -336,6 +336,8 @@ def lead_checks(page, original):
       window.fetch = async (path, options) => {
         if (path !== '/api/leads') return originalFetch(path, options);
         window.leadRequests.push(JSON.parse(options.body));
+        if (window.leadRequests.at(-1).purpose === "report")
+          return Response.json({ok:true,slug:"a".repeat(64),email:"accepted"},{status:202});
         const status = [503,429,202][window.leadRequests.length-1];
         await new Promise(resolve => setTimeout(resolve, 450));
         return Response.json({ok:status===202}, {status});
@@ -355,7 +357,7 @@ def lead_checks(page, original):
     email.fill("invalid")
     submit.click()
     expect(email).to_be_focused()
-    expect(email).to_have_attribute("aria-describedby", "lead-email-error")
+    expect(email).to_have_attribute("aria-describedby", "review-email-error")
     email.fill("synthetic@example.invalid")
     submit.click()
     expect(consent).to_be_focused()
@@ -372,7 +374,18 @@ def lead_checks(page, original):
     expect(form).to_contain_text("request has been received")
     requests = page.evaluate("window.leadRequests")
     assert len(requests) == 3 and requests[0]["consent"]
-    assert set(requests[0]) == {"name","email","company","role","message","consent","website"}
+    assert set(requests[0]) == {"name","email","company","role","message","consent","website","purpose"}
+    assert requests[0]["purpose"] == "review"
+    report = page.locator("details").filter(has_text="Save and email my report")
+    report.locator("summary").click()
+    report.get_by_label("Contact email").fill("synthetic@example.invalid")
+    report.get_by_label("Monthly LLM spend").select_option("50-499")
+    report.get_by_role("checkbox").check()
+    button(report, "Save and email my report").click()
+    expect(report).to_contain_text("Inbox delivery is unconfirmed")
+    expect(report.get_by_role("link")).to_have_attribute("href", "/share/" + "a"*64)
+    submission = page.evaluate("window.leadRequests.at(-1)")
+    assert submission["band"] == "50-499" and "name" not in submission["workloads"][0]
     assert saved(page) == original
     assert "synthetic@example.invalid" not in page.evaluate("JSON.stringify(localStorage)")
     fits(page)
