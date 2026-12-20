@@ -1,57 +1,43 @@
-# Phase 1 retrospective
+# TokenWise retrospective
 
-The static comparison made it possible to check the landing page disclosure before adding pricing data. The render test cannot detect mobile overflow or keyboard focus issues.
+## 1. What was the hardest bug, and how was it found?
 
-TODO Review narrow layouts, keyboard navigation and mobile Lighthouse results before release.
+The hardest bug I faced was figuring out why Gemini intake kept falling back to manual entry. A visitor could submit the same workload description and end up back at manual entry for several different reasons. A short deadline was one possible explanation, so the first check was whether any response headers had arrived. The original Interactions adapter allowed 25 seconds on the server and 30 in the browser. An authorized attempt with a 60-second deadline and low thinking still timed out before headers arrived. There was no usage record to justify refunding the reservation.
 
-## Phase 1.5
+Model discovery advertised generateContent. Moving to that single-turn method made it possible to record elapsed time, header arrival and upstream status separately. A short Flash-Lite request succeeded, but the structured Sol request returned HTTP 400. After the provider schema was simplified, the next structured attempt returned HTTP 200 upstream and HTTP 502 locally. That narrowed the investigation to response handling. It did not identify the exact rejected field.
 
-The reference improved the structure of UI controls and copy tests. Reviewing the actual prop order exposed a risk that a caller could replace a hint association. The shared controls now merge descriptions and report validation errors together.
+The useful fixes were staged diagnostics, a smaller provider schema and a regression test for grouped numbers. The raw response was deliberately unavailable, so the specific cause of the live 502 remains unknown. A later protected production run confirmed one admission and settlement. Keeping manual entry available meant a failed extraction never had to become a failed calculation.
 
-A URL pattern alone cannot tell whether a destination exists. Checking rendered section IDs and exercising navigation in a browser cover different failure modes. TODO Test the controls with assistive technology when a real workload form is available.
+## 2. Which decision changed during the week?
 
-## Phase 2 notes for the AI tooling reflection
+I originally allowed a benchmark result to justify recommending a cheaper model. I reversed that decision when it became clear how little a general score could tell me about a specific workload. The original idea was attractive because a ranked list of cheaper models makes it easy to explain where the savings might come from. It also introduced an assumption the calculator could not check. A coding benchmark says very little about whether a particular application will preserve its retrieval accuracy, latency or acceptable failure rate after migration.
 
-ChatGPT was the conversation interface. The existing UI primitives came from the earlier review of Claude’s reference implementation. Codex inspected the assignment, researched the provider pages, adapted the controls, wrote the schemas and tests, and exercised the production site in Chrome. Claude’s reference project was left unchanged during this phase.
+I moved substitutions with insufficient quality evidence into conditional recommendations. The engine can still calculate what a candidate would cost and explain why it is worth testing. A benchmark alone now supports a conditional trial. An actual substitution in the supported estimate needs workload-specific validation. Synthetic integration fixtures can supply that evidence explicitly. The public editor does not assert it on the visitor's behalf.
 
-A concrete correction was the first catalogue draft’s Mistral Large identifier. The model page showed several strings together. Cross-checking the documented API identifier led to mistral-large-4-0. A second check showed why a missing cached-input price cannot be treated as free usage. Two versions of Mistral’s pricing information disagreed about smaller models. The catalogue records uncertainty and points to the official table.
+That change reduces the headline savings in some reports. It also prevents a misleading second error. A model change can alter batch eligibility, cache write premiums and the applicable context band. Each candidate needs a new ledger. Adding a standalone model discount to the old model's cache estimate would count incompatible assumptions together. The results now distinguish total trial savings from the extra amount beyond the supported plan.
 
-These were AI-assisted checks. No independent human price audit, user studies or benchmark runs are claimed. TODO The project owner should check alias resolution, spot-check official prices and test representative workloads before endorsing any model substitutions. The five final retrospective answers remain pending until there is real experience with later phases.
+## 3. How did the intake prompt evolve?
 
-## 2026-12-16 · Review of Claude’s Phase 2 work
+The extraction instruction asks Gemini to copy numeric expressions as written and leave missing fields blank. This example comes from the grouped-count regression in [the extraction tests](tests/ai/extraction.test.ts). It reproduces an earlier validation failure offline. The exact input behind the original live failure is unknown.
 
-Claude’s independent version highlighted two risks in the original flow. A user could delete a populated card in one click, and loading a sample into a busy form gave no explicit choice about existing entries. Codex adapted these interactions while retaining the original storage and pricing safeguards.
+> We use OpenAI GPT-6.2 Sol for customer support. We process 100,000 requests per month with 4,000 input tokens and 500 output tokens per request. Around 80% of the input prefix is repeated and 50% of requests can wait 24 hours. Good-enough quality is acceptable.
 
-The first browser pass caught a real keyboard issue. Escape dismissed the dialog before focus returned to the trigger. Closing the native dialog explicitly before clearing React state restored focus. This finding justified keeping a runnable browser test alongside the rendering and storage tests. No human usability study was conducted.
+An offline reproduction supplied `100000` and `4000` as the extracted counts. The earlier evidence check rejected those strings because the source included commas. A permissive substring check would have introduced a worse error by allowing `100` to stand in for `100,000`. The revised check accepts equivalent whole grouped counts while rejecting partial groups, malformed separators and partial decimals. The test passes the reviewed draft into the deterministic engine and verifies the $1,300 baseline.
 
-## Phase 3
+The instruction stayed at version one. What changed was how the application enforced it. After a structured request failed, the provider schema dropped length and array bounds while local validation retained them. A later live request reached HTTP 200 upstream but still failed locally. Without the raw response, I cannot tell whether grouped numbers caused that failure. The regression protects against a specific error we can reproduce.
 
-Codex wrote the engine, preview and checks from the supplied specification and assignment. The synthetic examples gave independent expected amounts for comparison. Separating a modeled cache hit from a repeated prefix changed how the preview presents savings. Automated checks establish arithmetic and interaction behavior. Human review of rates, retention assumptions and model quality on representative data remains outstanding.
+## 4. How were AI coding tools used, and where did they go wrong?
 
-## Phase 3.1
+I used ChatGPT to discuss the implementation. Claude supplied a separate reference implementation and proposed changes. Codex compared those files with the repository, adapted useful controls and wrote implementation and test code. The development log records specific choices that can be checked against the resulting files. The example selection and confirmation dialogs were adopted while the existing draft shape, storage key and explicit persistence path were retained. Introducing a second reducer would have made it harder to determine which copy of the workload was authoritative.
 
-Claude's independent design made it easier to audit billed tokens and reason about cache misses. Codex adapted those ideas into the existing fixed-point engine. The supplied manual scenarios became automated regression cases. Benchmark evidence is insufficient to establish workload fit. Production model changes remain conditional. Browser verification used Chrome only.
+I rejected Claude’s suggested changes to Groq GPT-OSS text prices and Anthropic cache reads after checking the official provider tables on December 16. The tables supported the existing entries. The later catalogue test checks the register against the code. A matching document and implementation can still share the same error, which is why the external comparison matters.
 
-## Phase 4
+Gemini has a different role inside the product. It extracts editable suggestions. TypeScript owns all arithmetic and eligibility decisions. Mocked responses exercise invalid data and timeouts, while disposable PostgreSQL tests verify concurrency and access controls. An owner inbox test established only the owner workflow. The external visitor sender still needs verification.
 
-Codex implemented the Gemini adapter, strict extraction contract, provisional editing, guard and tests. The supplied examples became mocked regression cases. Copying evidence before normalizing reduces unsupported values, although a quantity can still be assigned to the wrong workload. Explicit review remains necessary. No live Gemini quality, billing or prompt-evolution result is claimed. A shared durable spending guard is still needed before public paid use.
+## 5. How would you rate your work?
 
-## Phase 5
-
-Codex implemented and checked the shared dashboard and export flow. Inspecting generated pages caught a spacing issue that a PDF signature check alone missed. Local snapshots make earlier calculations inspectable without accounts but are vulnerable to site data loss. Cross-browser print testing remains useful.
-
-## Phase 6.1
-
-Codex prepared the SQL and server contracts, then exercised them in local PostgreSQL and mocked transport tests. The disposable cluster allowed concurrency and grant tests without hosted writes. Hosted owner privileges, gateway behavior and rollout still need independent review. Revisit the single admission lock if request volume increases.
-
-## Phase 6.2
-
-Codex implemented and tested publication without hosted writes. Using a small public projection kept private names and accounting notes local. Database concurrency tests and browser checks covered different failure modes. A final hosted test must still verify gateway routing, proxy assumptions and actual expiry or revocation.
-
-## Phase 6.3
-
-Codex implemented and tested contact collection locally. The owner previously reported a successful standalone Resend inbox test. This does not verify the integrated app. The privacy trade-off is a minimal owner notification and a separate protected store for the optional message. Manual retention and reconciliation require operational follow-through.
-
-## Phase 6.4.1B
-
-The operator confirmed the earlier integrated owner email, duplicate and consent checks. Codex verified this phase with synthetic providers, local PostgreSQL and Chrome. Accounting evidence and concurrency capacity have different lifetimes. A timeout must eventually free a slot without providing an unearned refund. Local races demonstrated that distinction. They cannot establish hosted gateway permissions, Vercel header rewriting or provider billing.
+- **Discipline — 9/10.** I spent 24 hours on the project across all six days and kept a record of the work, though recording hours alongside each change would have made the final review easier.
+- **Code quality — 8/10.** I kept the cost engine separate from Gemini and tested how discounts interact, but the report email flow still has several failure states that take careful reading to understand.
+- **Design sense — 8/10.** I made it possible to edit workloads from the review screen and use the calculator with a keyboard, though the long results page still needs feedback from people using smaller screens.
+- **Problem-solving — 9/10.** I separated Gemini timeouts from local validation errors and added a regression for grouped numbers without assuming that the fixture explained every failed request.
+- **Product thinking — 8/10.** I let visitors see their savings before asking for an email and tailored the next step to the amount saved, but I still need conversations with people who pay for LLM APIs to check whether those choices meet their needs.

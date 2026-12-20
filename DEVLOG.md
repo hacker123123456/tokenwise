@@ -1,5 +1,7 @@
 # Technical log
 
+Entries record the state at each checkpoint. Later sections supersede earlier pending work. [Deployment](DEPLOYMENT.md) describes the current release boundary.
+
 ## 2026-12-15
 
 Initialized the existing empty repository manually to preserve Git metadata and avoid template content. Selected Next.js 16.5.1, strict TypeScript and Tailwind 4. The simple preview uses CSS bars and text labels. No chart runtime or external fonts are needed.
@@ -8,7 +10,7 @@ Next typegen runs before tsc so a fresh checkout has route types. Vitest resolve
 
 Set Turbopack’s root explicitly after it detected an unrelated parent lockfile. The sandbox prevented the CSS worker from binding a port. The approved production build succeeded outside it.
 
-TODO Revisit ESLint 9.39.5, which npm marks unsupported, once the React, import and JSX accessibility plugins support ESLint 10.
+Maintenance note from initialization — revisit ESLint 9.39.5, which npm marks unsupported, once the React, import and JSX accessibility plugins support ESLint 10.
 
 ## Phase 1.5 — 2026-12-15
 
@@ -58,7 +60,7 @@ Reserved worst-case configured usage before asynchronous transport. Kept local d
 
 ### Gemini timeout investigation — 2026-12-18
 
-Authenticated model discovery returned 200 and advertised generateContent for gemini-4-hydrogen. The Interactions adapter used a 25-second server deadline and 30-second browser deadline. One guarded test with low thinking and a 60-second deadline still timed out before response headers. No usage metadata was returned. Switched to the advertised single-turn generateContent method, mapped its token accounting and added sanitized diagnostics. No proof that thinking or output size caused the stall. Live verification of the new method remains pending.
+Authenticated model discovery returned 200 and advertised generateContent for gemini-4-hydrogen. The Interactions adapter used a 25-second server deadline and 30-second browser deadline. One guarded test with low thinking and a 60-second deadline still timed out before response headers. No usage metadata was returned. Switched to the advertised single-turn generateContent method, mapped its token accounting and added sanitized diagnostics. No proof that thinking or output size caused the stall. The first structured check of the new method is recorded below.
 
 ### Flash-Lite — 2026-12-18
 
@@ -90,4 +92,22 @@ Chose a new mandatory admission RPC so an older hosted schema fails closed. Reus
 
 ## Phase 6.4.2
 
-Expired synthetic slots before the final race so slot contention could not mask a budget failure. Retained all financial holds and supplied a $5 caller limit to exercise the database wrapper's $1 ceiling. The operator verified the hosted schema and idle ledger separately. Deferred positive hosted admission. The next step is a protected manual-only deployment after approval, with proxy trust, AI and notification delivery disabled.
+Expired synthetic slots before the final race so slot contention could not mask a budget failure. Retained all financial holds and supplied a $5 caller limit to exercise the database wrapper's $1 ceiling. The operator verified the hosted schema and idle ledger separately. Deferred positive hosted admission. The planned next step at this checkpoint was a protected manual-only deployment.
+
+## December 20 · Production forwarding and AI accounting
+
+The sanitized lead diagnostics in `64d8c25` and temporary ingress comparison in `b1bca68` helped separate request identity from Gemini behavior. The operator confirmed that the platform supplied the effective forwarding identity under the protected challenge. AI trust remained off for that check. Commit `e4e6da8` removed the diagnostic. The operator confirmed an authenticated 404 on the canonical domain. Removal from the active deployment does not establish retirement of older URLs.
+
+The later protected Gemini run produced one admission and one settlement. Estimated usage was 275 microdollars, leaving 99,725 of 100,000. No reservations or slots remained open. Shutdown added no recorded charge. This verified one path through the ledger. It cannot establish average extraction cost or an invoice guarantee.
+
+## December 20 · Assignment review and conversions
+
+The brief required an emailed report. The earlier owner notification sent only contact and consent information to the project owner. Commit `518370d` separated these purposes. Publication and the visitor send claim now share a database transaction. Delivery occurs after commit. A rejected or suppressed send leaves the report link available. Testing used mocks and disposable PostgreSQL, with one claim across 24 simultaneous retries. The operator later verified the fifth migration and hosted conversion flows. External recipient delivery remains blocked by sender configuration.
+
+## December 20 · Social previews and catalogue
+
+Commit `cbe7bb9` generates previews from the validated public snapshot. A synthetic $100 monthly baseline and $75 supported cost produced $25 monthly and $300 annual savings even with a larger conditional opportunity. The local crawler check verified the rendered tags and PNG. A public crawler still needs access. Source checks retained the existing tariffs and the two-product DeepSeek exception. A consistency test compares catalogue data to the Markdown tables.
+
+## December 20 · Engineering documentation
+
+The documentation review reconciled dated notes with Git author dates and separated operator observations from automated checks. The current inventory comes from a Vitest JSON run. ChatGPT supported the working conversation, Claude provided comparison implementations and Codex inspected source, adapted selected ideas and verified behavior. The earlier pricing disagreement and browser input mismatch show why a plausible AI suggestion or a passing render test requires independent checking. The author confirmed 24 hours over six days and supplied the five retrospective scores. The grouped-number example comes from the offline regression suite.

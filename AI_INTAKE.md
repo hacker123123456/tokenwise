@@ -49,7 +49,7 @@ The endpoint blocks common secret and instruction patterns, requires a matching 
 
 ## Mock verification
 
-Run npm run test. Tests inject a fetch-compatible transport and isolated clocks into the actual handler. Chrome checks use scripts/browser-verify.py and Playwright interception for simulated successful imports, plus a production configuration refusal check. No paid test or public simulation flag is required. Account access, real model compliance, latency, provider usage reporting and real billing remain unverified.
+Run npm run test. Tests inject a fetch-compatible transport and isolated clocks into the actual handler. Chrome checks use scripts/browser-verify.py and Playwright interception for simulated successful imports, plus a production configuration refusal check. No paid test or public simulation flag is required. Mocks cannot establish account access, real model compliance, provider latency or billing. See the separate live observations below.
 
 
 ## Timeout diagnostics
@@ -61,7 +61,7 @@ Look for [ai.extract] in server logs. Events include application status, upstrea
 
 Authenticated model discovery confirmed gemini-3.5-flash-lite. Standard paid input and output were checked at $0.30 and $2.50 per million tokens on the [Google pricing page](https://aistudio.google.com/docs/pricing). [Google lists structured output support](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite). The isolated 64-token diagnostic returned OK with STOP in 2,698 ms. Usage was four prompt tokens and one candidate token, five total. List-price equivalent $0.0000037. The existing guard held $0.086016 before the switch.
 
-The only full Sol extraction attempt returned upstream HTTP 400 in 2,192 ms and local HTTP 502 in 2,307 ms. No extracted values or usage were available. The $0.025396 reservation was retained. No live retry. The precise rejection reason was not captured. Following [Google schema guidance](https://aistudio.google.com/docs/structured-output), the provider grammar now omits maxItems and maxLength. The server still enforces both. This mitigation and the 400 error subcategories have offline coverage only. A successful end-to-end extraction remains unverified.
+The first full Sol extraction attempt returned upstream HTTP 400 in 2,192 ms and local HTTP 502 in 2,307 ms. No extracted values or usage were available. The $0.025396 reservation was retained. No live retry. The precise rejection reason was not captured. Following [Google schema guidance](https://aistudio.google.com/docs/structured-output), the provider grammar now omits maxItems and maxLength. The server still enforces both. The 400 diagnostics were covered offline. The next live check is recorded below.
 
 ### Simplified schema live check — 2026-12-18
 
@@ -71,12 +71,16 @@ An offline fixture reproduced rejection of ungrouped integer strings for comma-g
 
 ## Phase 6.5 controlled production smoke test
 
-**Pending separate approval.** The operator verified production forwarding on 2026-12-20 with AI proxy trust off. Complete [diagnostic cleanup](DEPLOYMENT.md) first. Keep AI and email disabled during preparation.
+**Completed once under protection on December 20, 2026.** The operator reported one admission and one settlement. The application recorded 275 microdollars ($0.000275) of estimated usage from a 100,000 microdollar test allowance. The remaining balance was 99,725 microdollars, with zero unresolved reservations and zero active slots. The shutdown check added no recorded charge. These are ledger observations, not an invoice or a measurement of model quality. Production AI is disabled.
+
+The instructions below preserve the controlled procedure. Any repeat requires separate approval. Both email switches must remain off during preparation and testing.
+
+**Pre-test evidence.** The operator verified production forwarding with AI proxy trust off and confirmed the [cleanup deployment](DEPLOYMENT.md) at `e4e6da8` with an authenticated HTTP 404 on the retired endpoint. Record the disabled deployment ID and original budget before changing settings. Keep AI and email disabled during preparation.
 
 ### Before the single request
 
 1. Verify All Deployments protection and restrict the window to one operator. Check aliases, bypasses and old deployments. Confirm the protected cleanup build is available for rollback and unsigned API requests are denied. Stop if access cannot be isolated.
-2. Confirm the dedicated key, project, model availability, tier, remaining quotas and provider shutdown access privately. The operator reported Free tier. Verify it again before testing. Do not enable billing to clear a refusal. The ledger models usage even on Free tier. Provider quotas, invoices and application reservations are separate.
+2. Confirm the dedicated key, project, model availability, tier, remaining quotas and provider shutdown access privately. Use only the operator-confirmed Free tier. Stop if the selected key, project or model cannot be verified as eligible for free usage. Do not enable billing to clear a refusal. The ledger models usage even on Free tier. Provider quotas, invoices and application reservations are separate.
 3. For the approved test release only, verify Production-scoped `GEMINI_MODEL=gemini-3.5-flash-lite`, `GEMINI_TIMEOUT_MS=60000`, `AI_DAILY_USD=0.10`, `AI_INPUT_USD_PER_MILLION=0.30` and `AI_OUTPUT_USD_PER_MILLION=2.50`. Recheck current standard rates before proceeding. Confirm the dedicated server-only Gemini key and AI HMAC secret, canonical origin, Vercel metadata and Supabase configuration. Leave email off.
 4. Run the following read-only query in the owner's Supabase SQL Editor before and after the test, away from UTC midnight. The 100000 microdollar limit models the proposed deployment setting. Verify it separately in Vercel. The existing general audit script shows the database ceiling without this lower application setting.
 
@@ -91,6 +95,7 @@ with ledger as (
 select l.utc_day, l.blocked, l.limit_micro,
        coalesce(d.charged_micro, 0) as charged_micro,
        l.limit_micro - coalesce(d.charged_micro, 0) as remaining_micro,
+       (select count(*) from tw_private.ai_events where expires_at > now()) as recent_events,
        count(r.id) as admissions, count(r.actual_micro) as settlements,
        coalesce(sum(r.held_micro), 0) as reserved_micro,
        coalesce(sum(coalesce(r.actual_micro, r.held_micro)), 0) as expected_charge_micro,
@@ -103,13 +108,13 @@ group by l.utc_day, l.blocked, l.limit_micro, d.charged_micro;
 rollback;
 ```
 
-Require one row, blocked=false, no active slots or unresolved holds, matching recorded and expected charges, and at least 25,396 microdollars remaining. Record aggregate counters only. The 16,384 input and 8,192 output allowance reserves $0.025396 at these rates. The byte-based input estimate and daily admission ceiling cannot guarantee the provider invoice. A $0.10 limit can admit multiple calls as holds settle.
+Require one row, blocked=false, no active slots, recent events or unresolved holds before the test, matching recorded and expected charges, and at least 25,396 microdollars remaining. Record aggregate counters only. The 16,384 input and 8,192 output allowance reserves $0.025396 at these rates. The byte-based input estimate and daily admission ceiling cannot guarantee the provider invoice. A $0.10 limit can admit multiple calls as holds settle.
 
 ### Execute once and close access
 
-1. Obtain explicit approval for temporary AI proxy trust, activation, deployment and one generation with hosted accounting. Only within the verified protected window set `AI_TRUST_PROXY=true` and `AI_PRODUCTION_ENABLED=true` for the controlled release. Keep `LEAD_EMAIL_ENABLED=false`. No AI or email activation is part of ingress closure.
+1. Obtain explicit approval for temporary AI proxy trust, activation, deployment and one Free-tier generation with hosted accounting. A successful admission creates durable accounting records even on Free tier. Only within the verified protected window set `AI_TRUST_PROXY=true` and `AI_PRODUCTION_ENABLED=true` for the controlled release. Keep `LEAD_EMAIL_ENABLED=false`. No AI or email activation is part of ingress closure.
 2. From the canonical calculator, submit once through **Describe with AI** using “We use Claude for support, 1,000 requests per month, 500 input tokens and 100 output tokens per request.” Do not retry any outcome. Verify one POST, HTTP 200, one editable draft and accurate volume and token fields. Missing model details may require manual review.
-3. Close access immediately after the attempt. Restore the protected AI-disabled cleanup build and the previous disabled AI settings. Confirm email remains disabled. Restrict or retire the enabled deployment and its direct URLs before relaxing any protection. Confirm the active disabled route refuses extraction without provider traffic.
+3. Close access immediately after the attempt. Restore the protected AI-disabled cleanup deployment by ID. Restore AI_PRODUCTION_ENABLED=false, AI_TRUST_PROXY=false and the original AI_DAILY_USD for future builds. Confirm email remains disabled. Restrict or retire the enabled deployment and its direct URLs before relaxing any protection. Verify the restored deployment ID and disabled configuration without submitting a second extraction.
 4. Review sanitized `[ai.extract]` status and token counts and rerun the SQL. Expect one additional admission, one additional settlement, a 25,396 increase in cumulative reserved microdollars, no active slots or unresolved holds and no block. At the stated rates, the charged delta should equal ceil(0.30 × input tokens + 2.50 × (output + thought tokens)) in microdollars. Remaining budget must decrease by that delta. Reconcile the original UTC day if midnight intervened. HTTP 200 alone does not establish settlement, and validation errors may follow a billable generation.
 
 ### Emergency shutdown

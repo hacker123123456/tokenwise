@@ -1,79 +1,79 @@
 # TokenWise
 
-Spend smarter on AI.
+TokenWise helps developers, founders and engineering leads estimate what they spend on large language model APIs. Enter workloads or review an optional Gemini extraction to compare current costs, supported savings and model trials. The calculator is free and built for the Credex Round 1 assignment for Meterline, a fictional company.
 
-Meterline’s free LLM cost optimizer for the Credex Web Development Intern Round 1 assignment. Deadline December 21, 2026 at 11:59 PM IST.
+[GitHub repository](https://github.com/hacker123123456/tokenwise) · [Vercel deployment](https://tokenwise-sigma.vercel.app) · [Calculator](https://tokenwise-sigma.vercel.app/calculator)
 
-## Local setup
+**Release status, December 20, 2026.** Vercel Authentication restricts access. Public evaluation and social crawler access are pending. Production AI, visitor report email and owner notifications are disabled. The operator verified hosted saving, sharing, visible privacy, consultation requests and price-drop registration through Phase 7.2. Phase 7.3 social cards passed local verification. The latest deployment revision has not been independently confirmed here.
 
-Tested with Node 26.13.0 and npm 11.20.0. Run `npm ci` and `npm run dev`, then open http://localhost:3000. No environment variables are required. Use `npm run build` followed by `npm start` for production mode.
+## Quick start
 
-## Phase 7.2 · Local results workflow
+Use Node 26.x (see `.nvmrc`) and npm. The manual calculator, local reports and exports need no keys or database.
 
-After calculating, choose **Save and email my report** to publish a read-only report with consent. The result distinguishes a saved link from email acceptance or failure. Complete estimates above $1,000 in supported monthly savings offer a fictional Meterline call. Below $50, visitors can register a price-drop preference. No calls are booked and no automated monitoring runs.
+```sh
+git clone https://github.com/hacker123123456/tokenwise.git
+cd tokenwise
+npm ci
+npm run dev
+```
 
-These changes require the [fifth migration](SUPABASE.md), currently local only. [Visitor email](LEADS.md) defaults off and requires a verified sender. The existing test sender cannot reach external recipients. Hosted release and external delivery are unverified. Earlier phase notes below describe historical checkpoints.
+Open [the local calculator](http://localhost:3000/calculator). Choose **Load example**, review the monthly traffic, select **Review workloads**, then **Calculate savings**. Use **Explore scenarios** to try temporary changes. Save the original estimate locally and reopen it at [Local reports](http://localhost:3000/report). Use CSV or Print / Save as PDF for a portable copy.
 
-## Phase 5 · Calculator
+Stop the development server before building. Use `npm run build` followed by `npm start` for production mode. Production-mode writes require verified Vercel ingress. Use `npm run dev` for authorized local integrations.
 
-TokenWise helps developers, founders and engineering leads describe LLM usage and check public text API rates. Open /calculator, load the labelled example or enter your own workloads, then select **Review workloads** and **Calculate savings**. The [cost engine](COST_ENGINE.md) compares monthly and annual spend locally. Check the coverage warning before using a subtotal. Cache scenarios and hypothetical offers are separate from the main estimate. Drafts stay in local browser storage. Use non-sensitive labels and reset the draft on shared devices.
+## Features and limits
 
-The catalogue covers six providers with 18 priced models and one enterprise-only model. See [pricing conditions](PRICING_SOURCES.md), [task evidence](MODEL_TIERS.md), [architecture](ARCHITECTURE.md) and [verification](TESTS.md). DeepSeek has two distinct endpoints. Qwen on Groq is a preview. Some output limits and optional prices are unknown. Public sharing requires the Phase 6.2 migration. Optional review requests require the third migration.
+- Compare up to 20 lines across six providers, six task categories and three quality preferences. The [rate register](PRICING_SOURCES.md) covers 18 priced models and one enterprise quote. DeepSeek has two distinct direct products. Groq's middle entry is a preview. [Task evidence](MODEL_TIERS.md) is incomplete for some pairs.
+- Inspect monthly and annual totals, alternative models, token accounting, charts and cache sensitivity. The [engine](COST_ENGINE.md) separates supported changes, conditional trials, routing and the hypothetical 20% commitment. Partial totals exclude unpriced lines. Prices are dated snapshots.
+- Review extracted fields before importing. Manual entry remains available if AI is disabled, times out or fails validation. Avoid sensitive descriptions and labels.
+- **Share report** or **Save and email my report** publishes a read-only snapshot for 30 days with consent. Anyone with the link and deployment access can see models, volumes and estimates. Names and contact details stay out of the public report. A saved link can succeed even when email is suppressed. Provider acceptance does not prove delivery.
+- Complete supported monthly savings above $1,000 offer a fictional call request. Below $50, including zero, users can opt into future price-drop emails. No appointment is booked and no monitoring service runs. See [lead handling](LEADS.md).
 
-Routes live in src/app, shared and calculator components in src/components, content in src/config, catalogue and vocabularies in src/domain, runtime schemas in src/validation and Vitest files in tests. src/server/ai contains the optional Gemini adapter.
+## Optional server settings
 
-### Optional Gemini intake
+For local integrations, copy `.env.example` to an ignored `.env.local` if one does not already exist. Restart the server after changes. Keep credentials server-only and out of Git, screenshots, logs and browser bundles.
 
-In /calculator choose **Describe with AI**. Use an example or type a non-sensitive workload. Extraction sends the submitted description to Google Gemini. Review suggestions, fill missing values and confirm to import. The manual form and calculations remain available without a key.
+| Variables | Purpose |
+|---|---|
+| `SITE_URL` | Canonical HTTPS origin for production writes and absolute social URLs |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Server Data API access for published reports, leads and durable AI admission |
+| `SHARE_TRUST_PROXY`, `LEAD_TRUST_PROXY`, `AI_TRUST_PROXY` | Default off. Trust only verified direct production ingress for each feature |
+| `SHARE_HMAC_SECRET`, `LEAD_HMAC_SECRET`, `AI_HMAC_SECRET` | Independent random secrets of at least 32 characters for client digests |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_MS` | Optional extraction. Production restricts the model to gemini-3.5-flash-lite and the timeout to 60,000 ms maximum |
+| `AI_PRODUCTION_ENABLED`, `AI_DAILY_USD` | Off by default. Production requires a positive daily allowance up to $1 |
+| `AI_INPUT_USD_PER_MILLION`, `AI_OUTPUT_USD_PER_MILLION` | Per-million reservation and settlement rates. Recheck before enabling |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | Sending key and sender. External recipients require a verified sender domain |
+| `REPORT_EMAIL_ENABLED` | Independent visitor email switch, default false |
+| `LEAD_EMAIL_ENABLED`, `LEAD_NOTIFICATION_EMAIL` | Independent owner notification switch and fixed recipient, default off |
 
-The default model is gemini-3.5-flash-lite. For authorized local testing see [AI_INTAKE.md](AI_INTAKE.md). Use a restricted development key and restart npm run dev. The operator previously verified local extraction. Production AI stays off pending the fourth migration, hosted admission tests and approval. Automated tests use mocks.
+## Deploy to Vercel
+
+1. Import the repository root with the Next.js preset, Node 26.x, `npm ci`, `npm run build` and automatic output. Keep protection enabled during validation. The server routes require a Node runtime.
+2. Set `SITE_URL` to the canonical production origin. Start with all integration switches off. Vercel supplies `VERCEL` and `VERCEL_ENV`. Keep production credentials out of preview builds.
+3. For a **new** Supabase project apply the five files in [migration order](supabase/migrations) once, oldest first. Verify private grants and RLS using [SUPABASE.md](SUPABASE.md). The existing hosted project already has all five. Configure server credentials and verified proxy settings only for intended integrations.
+4. Deploy the reviewed revision. Verify manual estimates, local reports, fallback and headers. Before allowing public evaluation, follow [deployment checks](DEPLOYMENT.md), verify public sharing and crawler access, and measure deployed mobile Lighthouse. Verify the sender domain before authorizing external email.
 
 ## Decisions
 
-1. Static rate snapshots allow review without keys but require manual freshness checks.
-2. Tagged bands preserve provider thresholds at the cost of more catalogue fields.
-3. Raw input strings permit editing blanks and need a strict parsing step.
-4. Local storage avoids a backend but shares drafts across tabs on the same origin.
-5. Unrated task pairs prevent unsupported assumptions and reduce future comparison coverage.
+1. **Versioned prices.** Local snapshots keep estimates reproducible without provider credentials. New rates require manual review.
+2. **AI for extraction only.** Schema checks and user review add a step but prevent generated prices or recommendations entering the financial ledger.
+3. **Fixed-point arithmetic.** Bigint keeps tiny charges reconcilable across lines. Reports need explicit serialization and formatting.
+4. **Local drafts first.** Most calculations require no server storage. Clearing site data removes drafts and local reports, and shared devices require care.
+5. **Recompute before publication.** Server validation costs a second calculation but keeps client-supplied totals and private labels out of shared snapshots.
 
-TODO Add the deployed URL, deployment instructions, screenshots and demo video at release.
+## Screenshots and demo
 
-## Phase 1 history
+No screenshot files or demo URL are included yet. Capture real screens with synthetic workloads and remove personal details before submission.
 
-The landing page shows a fictional comparison. At launch, /calculator and /report/demo were placeholders. That version had no database, AI calls or savings calculations.
+| Required asset | Planned view | Status |
+|---|---|---|
+| Screenshot 1 | Landing page and labelled example | Awaiting capture |
+| Screenshot 2 | Multi-line workload review | Awaiting capture |
+| Screenshot 3 | Savings dashboard with model comparison and charts | Awaiting capture |
+| Demo video | Manual workflow, AI review or fallback, results and sharing | Recording and accessible link pending |
 
-See [architecture](ARCHITECTURE.md) and [verification](TESTS.md).
+## Verification and project record
 
-## Phase 1.5
+Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` and `git diff --check`. [TESTS.md](TESTS.md) lists the test cases, isolated database suite, browser checks and evidence limits.
 
-The header and footer share section links across routes. On narrow screens, open the menu with Enter and press Escape to return focus to its toggle. The five optimization options describe possibilities for a future calculator. Meterline is fictional.
-
-Run `npm run lint`, `npm run typecheck`, `npm run test` and `npm run build` before submitting changes. No new packages or credentials are required.
-
-### AI assistance
-
-ChatGPT provided the conversation interface for this work. Claude produced the separate reference implementation identified by the project owner. Codex reviewed both codebases, adapted selected patterns in this repository, wrote tests and ran local verification. See [DEVLOG.md](DEVLOG.md) for the decisions.
-
-### Reading the estimate
-
-Expand token accounting to see per-group charges and cache sensitivity. Expand alternative models for exclusions and migration checks. A conditional trial shows total savings from current spend and the extra amount beyond the main estimate. The two totals overlap. Model changes require validation on your workload.
-
-## Dashboard and local reports
-
-After calculating, use **Explore scenarios** to try temporary changes. **Save local report** captures the original analysis. Open [/report](/report) in the running app to revisit or delete saved reports in this browser. Clearing site data removes them. Export a CSV or use **Print / Save as PDF** for a portable copy. See [Reports](REPORTS.md) for coverage, assumptions and privacy.
-
-## Phase 6.1 database foundation
-
-[Supabase setup and migration review](SUPABASE.md) covers the optional server integration, local PostgreSQL tests and controlled hosted rollout. No database is required for calculator or local report use. Production AI remains disabled.
-
-## Phase 6.2 · Shareable reports
-
-Calculate savings, choose **Share report**, review the public fields and confirm. The link is read-only and expires after 30 days. Keep it private unless you intend to share models, traffic and estimated costs. Setup requires the [second Supabase migration](SUPABASE.md#phase-62--cloud-publication). Local saves and exports require no database. See [REPORTS.md](REPORTS.md) for acceptance checks.
-
-## Phase 6.3 · Optional contact
-
-After calculation, expand **Want help reducing your AI costs?** to request contact in the fictional demo. See [LEADS.md](LEADS.md). The operator confirmed the first three hosted migrations, owner notification, consent validation and duplicate suppression. These checks predate Vercel verification.
-
-## Phase 6.4.2 · Safeguard checkpoint
-
-Read [DEPLOYMENT.md](DEPLOYMENT.md) before configuring Vercel. Cloud writes in production require the canonical origin, verified platform ingress and per-feature trust settings. Use npm run dev for local integration. The operator verified all four hosted migrations through read-only checks. Do not reapply them. See [verification results](TESTS.md) and the [protected deployment cleanup checklist](DEPLOYMENT.md). Keep AI_PRODUCTION_ENABLED=false and LEAD_EMAIL_ENABLED=false. The operator verified canonical production ingress on 2026-12-20. AI proxy trust was intentionally disabled. Live extraction and settlement remain pending.
+[Architecture](ARCHITECTURE.md) · [Reports](REPORTS.md) · [Gemini](AI_INTAKE.md) · [Prompts](PROMPTS.md) · [Build log](BUILD_LOG.md) · [Development decisions](DEVLOG.md) · [Retrospective and AI disclosure](RETRO.md)

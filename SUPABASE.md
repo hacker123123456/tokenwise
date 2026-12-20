@@ -1,20 +1,20 @@
 # Supabase foundation
 
-## Phase 7.2 · Pending fifth migration
+## Phase 7.2 · Fifth migration applied
 
 [20261220000100_report_email.sql](supabase/migrations/20261220000100_report_email.sql) extends private leads with purpose and model preferences. It replaces the admission RPC with compatible default arguments and extends token-checked settlement to report sends. Publication uses the existing snapshot checks and rate limits. Owner claims remain restricted to standalone contact requests. Only the service role can invoke admission. No direct grants or new public read routes are required.
 
-Tested on disposable PostgreSQL only. After separate approval, apply just this fifth migration to the existing four-migration installation before deploying the updated forms. Verify the expanded signature in the Data API, private grants and access, and use the [lead verification steps](LEADS.md). Report-linked leads must be removed under the retention policy before deleting their reports because the existing foreign key restricts deletion.
+All five migrations were exercised sequentially on disposable PostgreSQL. The operator then confirmed the fifth hosted migration and verified report saving, sharing, visible privacy, price-drop signup and consultation requests. Do not reapply migrations on the existing project. For a fresh installation use the five SQL files in filename order. Verify the expanded signature in the Data API, private grants and access, and use the [lead verification steps](LEADS.md). Report-linked leads must be removed under the retention policy before deleting their reports because the existing foreign key restricts deletion.
 
 ## Phase 6.4.2 · Historical hosted state
 
-All four migrations are applied. Do not run historical setup instructions on this project. The operator ran [the read-only audit](scripts/verify-ai-readonly.sql) manually. All nine private tables have RLS. None of anon, authenticated or service_role has direct private schema or table access. All ten public tw_ routines use SECURITY DEFINER and an explicitly empty search_path. Neither browser role can execute them. The service role can execute nine, excluding tw_reserve.
+Four migrations were applied at this checkpoint. Do not run historical setup instructions on this project. The operator ran [the read-only audit](scripts/verify-ai-readonly.sql) manually. All nine private tables have RLS. None of anon, authenticated or service_role has direct private schema or table access. All ten public tw_ routines use SECURITY DEFINER and an explicitly empty search_path. Neither browser role can execute them. The service role can execute nine, excluding tw_reserve.
 
 At verification the UTC ledger showed a $1 cap, $0 charged, $1 remaining, blocked=false, zero active slots and zero unresolved reservations. This snapshot does not exercise the hosted gateway or measure provider billing. Recheck before any future approved paid test.
 
 ## Scope and configuration
 
-The calculator, local archive and development AI guard still work independently of Supabase. No hosted schema changes are part of checkout or build. Publication requires the second migration below. There is no public database health route. Optional lead capture requires the third migration. Production Gemini stays disabled.
+The calculator, local archive and development AI guard still work independently of Supabase. No hosted schema changes are part of checkout or build. Publication requires the second migration below. There is no public database health route. Standalone review capture began with migration three. Current conversion forms require migration five. Production Gemini stays disabled.
 
 Use the ignored .env.local for SUPABASE_URL (the HTTPS project root for a standard 20-character Supabase project ref) and SUPABASE_SERVICE_ROLE_KEY (a modern secret key or legacy service_role JWT). Use the project dashboard or a secret manager. Never paste values into chat, shell history, screenshots, browser code or logs. A server key bypasses RLS and may reach unrelated project data. Rotate it immediately after suspected disclosure.
 
@@ -149,4 +149,4 @@ The additive 20261219000200_ai_admission.sql migration makes tw_admit_ai the onl
 
 A valid settlement reconciles only the ticket's original UTC day. Duplicate calls already settled at the same amount return duplicate. Conflicting results fail closed. Where an input or output token overrun would otherwise lead to a refund, the adapter deliberately invokes the existing invalid-amount circuit breaker with -1. That RPC blocks further admission without writing a negative amount or refunding the hold. A larger confirmed overrun within the RPC accounting range is recorded and blocks admission. Reconcile with provider evidence before owner intervention.
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for protected deployment and recovery. No positive hosted accounting tests have run.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for protected deployment and recovery. The later protected test confirmed one hosted admission and one settlement, with 275 microdollars estimated, 99,725 remaining, zero unresolved reservations and zero active slots. Shutdown added no recorded charge. See [the operator record](AI_INTAKE.md#phase-65-controlled-production-smoke-test).

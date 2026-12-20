@@ -1,8 +1,8 @@
 # Results and contact requests
 
-## Phase 7.2 · Local implementation
+## Phase 7.2 · Hosted capture and local email checks
 
-Use the fifth migration in [SUPABASE.md](SUPABASE.md) before deploying the new forms. It has only been tested on disposable PostgreSQL. Hosted visitor email has not been tested. Keep both email switches off until separately authorized.
+The operator confirmed the [fifth migration](SUPABASE.md), hosted saving and sharing, visible privacy, alert signup and consultation capture. Do not reapply the migration. Hosted visitor email has not been tested. Keep both email switches off until separately authorized.
 
 After results, **Save and email my report** requires an email and affirmative consent to publish and send the link. The server recomputes the original estimate and publishes a 30-day read-only snapshot. Anyone with the link can see models, volumes and estimates once deployment protection allows access. Contact information, model preferences and workload labels stay out of the snapshot. The contact record is linked privately by report ID. A saved link remains usable even if email fails. Expiry limits access and does not delete the database rows.
 
@@ -25,9 +25,9 @@ Set REPORT_EMAIL_ENABLED=true only with an approved Resend sending key, RESEND_F
 
 ## Standalone review and consultation requests
 
-After calculating, expand **Want help reducing your AI costs?** The fictional Meterline demo is optional. Name, contact email and affirmative contact consent are required. Company, role and message are optional. The user can leave the panel closed and still use all calculator, export, sharing and local report features. No marketing subscription, consulting commitment, automatic report attachment or email to the submitter is created.
+After calculating, expand **Want help reducing your AI costs?** The fictional Meterline demo is optional. Name, contact email and affirmative contact consent are required. Company, role, monthly spend band and message are optional. The user can leave the panel closed and still use all calculator, export, sharing and local report features. No marketing subscription, consulting commitment, automatic report attachment or email to the submitter is created.
 
-POST /api/leads accepts same-origin application/json up to 8 KiB. The shared strict schema accepts name (100), email (254), company (120), role (80), message (1,000), consent true and an optional empty website trap. Single-line fields are trimmed. Email identity uses trimmed lowercase text without removing dots or plus tags. Personal domains are allowed. Avoid entering secrets, prompts, financial data or private links. Free text is private, not a secret scanner.
+POST /api/leads accepts same-origin application/json up to 8 KiB. The shared strict schema accepts name (100), email (254), company (120), role (80), an optional spend band, purpose, message (1,000), consent true and an optional empty website trap. Single-line fields are trimmed. Email identity uses trimmed lowercase text without removing dots or plus tags. Personal domains are allowed. Avoid entering secrets, prompts, financial data or private links. Free text is private, not a secret scanner.
 
 Only a Boolean acknowledgment is returned. HTTP 202 covers new and repeated requests, including a stored request whose notification fails. HTTP 400, 403, 413 and 415 identify invalid submissions. HTTP 429 indicates capacity and 503 indicates unavailable safeguards or storage. Never infer delivery from the acknowledgment. No lead payload goes into local storage, shared snapshots, exports, Gemini, analytics or application logs. Disable request-body logging and redact headers in any future proxy or telemetry system.
 

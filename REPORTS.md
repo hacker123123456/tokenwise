@@ -16,13 +16,17 @@ Supported and conditional plans are alternatives. For example, a $1,300 baseline
 
 ## Storage and exports
 
-The dashboard and saved view consume one report representation. The generation time and UUID are presentation metadata. Explicit save writes a validated snapshot under tokenwise:report:v1:<uuid>. Fixed-point values round-trip as tagged decimal integers. The schema checks version, shape and financial consistency. The archive rejects mismatched identifiers and records above one million characters. Saved reports retain their original catalogue version, source dates, rates in accounting details and computed results. Opening a snapshot does not reprice it.
+The dashboard and saved view consume one report representation. The generation time and UUID are presentation metadata. Explicit save writes a validated snapshot under `tokenwise:report:v1:<uuid>`. Fixed-point values round-trip as tagged decimal integers. The schema checks version, shape and financial consistency. The archive rejects mismatched identifiers and records above one million characters. Saved reports retain their original catalogue version, source dates, rates in accounting details and computed results. Opening a snapshot does not reprice it.
 
 The library at /report lists readable snapshots. A missing or unreadable entry cannot be opened. Quotas and private browsing can prevent saving. Workload names and usage data are visible to other users of the same browser profile. Avoid sensitive labels. Delete saved reports separately from calculator drafts. Local validation cannot establish authenticity. URLs identify records only within the same origin and browser profile.
 
 Print uses browser pagination with dedicated styles. Select Save as PDF in the print dialog. CSV has a UTF-8 BOM, quoted fields, doubled embedded quotes, CRLF records, separate conditional columns and blank unavailable amounts. Formula-like text receives a leading apostrophe. Import long numeric identifiers and high-precision values as text to avoid spreadsheet rounding.
 
-For Phase 6, put any remote persistence behind a separate authorized storage adapter. Revalidate on the server, define retention and deletion, verify financial provenance and explicitly select public fields before sharing. A local UUID conveys no access rights.
+## Saving and emailing a report
+
+A local UUID conveys no hosted access rights. The separate sharing and email forms require confirmation before publishing a server-recomputed snapshot. Public rows contain model IDs, volumes and costs. Contact details and workload names are excluded. A report email request also records private consent and a delivery claim when sending is enabled. A successful save returns a link even if email is suppressed, rejected or uncertain. Resend acceptance is separate from inbox delivery.
+
+The operator confirmed hosted saving, sharing and visible privacy after migration five. Production visitor email and owner notifications are disabled. A verified sender domain and separately authorized external inbox check are outstanding. See [LEADS.md](LEADS.md). Expiration restricts access without deleting stored rows. Clearing local drafts cannot revoke hosted links.
 
 ## Public sharing and manual acceptance
 
@@ -40,6 +44,6 @@ The shared view uses the executive metrics and a reduced workload breakdown. The
 
 ## Social cards
 
-A shared page and its 1200 × 630 PNG at `/share/[slug]/preview` each read the validated public snapshot. The page emits Open Graph and large-image Twitter metadata when SITE_URL is a canonical HTTPS origin. Use the public slug only in the route URLs. The preview shows supported monthly savings, the twelve-month projection and percentage, excluding conditional scenarios. Partial pricing is labelled. No baseline or missing prices produce explanatory text.
+Phase 7.3 cards passed local production-mode checks using synthetic data. Vercel Authentication currently restricts public access. A shared page and its 1200 × 630 PNG at `/share/[slug]/preview` each read the validated public snapshot. The page emits Open Graph and large-image Twitter metadata when SITE_URL is a canonical HTTPS origin. Use the public slug only in the route URLs. The preview shows supported monthly savings, the twelve-month projection and percentage, excluding conditional scenarios. Partial pricing is labelled. No baseline or missing prices produce explanatory text.
 
 The image route checks current publication visibility on every request and sends no-store headers. Missing, invalid, expired and revoked records have no card. Database outages return a temporary error for the image. External social networks can retain a fetched preview beyond revocation or expiry. Deployment protection can prevent crawlers reaching either URL.
