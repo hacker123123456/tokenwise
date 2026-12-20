@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { leadSchema } from "@/validation/lead";
 import { limitedJSON } from "../limited-json";
-import { clientDigest, sameOrigin } from "../request-guards";
+import { clientIdentity, sameOrigin } from "../request-guards";
 import { configured, notify, type Database } from "./delivery";
 
 const result = z.union([z.enum(["received", "rate"]), z.strictObject({ ticket: z.uuid() })]);
@@ -18,17 +18,44 @@ export async function submitLead(request: Request, db: Database, env: Record<str
   catch (error) { return reply(error instanceof RangeError ? 413 : 400); }
   if (!parsed.success) return reply(400);
 
-  const digest = clientDigest(request, env, "LEAD");
-  if (!digest) return reply(503);
+  function unavailable(code: string) {
+    // Only locally generated codes reach this sink. Never serialize the request or exception.
+    try { console.error("[lead.admission]", "LEAD_" + code); } catch { /* Preserve the response. */ }
+    return reply(503);
+  }
+
+  let exception = "IDENTITY_EXCEPTION";
   const lead = parsed.data;
   try {
+    const identity = clientIdentity(request, env, "LEAD");
+    if (identity.digest === null) return unavailable(identity.reason);
+    exception = "RPC_EXCEPTION";
     const admission = await db.rpc("tw_admit_lead", {
       person: lead.name, address: lead.email, organization: lead.company || null, designation: lead.role || null,
-      note: lead.message || null, agreed: lead.consent, client_hash: digest, notify_owner: configured(env),
+      note: lead.message || null, agreed: lead.consent, client_hash: identity.digest, notify_owner: configured(env),
     });
-    if (!admission.ok) return reply(503);
+    exception = "RESULT_EXCEPTION";
+    if (!admission.ok) {
+      switch (admission.detail) {
+        case "URL_INVALID": return unavailable("DB_URL_INVALID");
+        case "KEY_INVALID": return unavailable("DB_KEY_INVALID");
+        case "URL_AND_KEY_INVALID": return unavailable("DB_URL_AND_KEY_INVALID");
+        case "INVALID_JSON": return unavailable("RPC_INVALID_JSON");
+      }
+      if (typeof admission.detail === "string" && /^HTTP_[1-5][0-9]{2}$/.test(admission.detail)) {
+        return unavailable("RPC_" + admission.detail);
+      }
+      switch (admission.error) {
+        case "configuration": return unavailable("DB_CONFIG");
+        case "access": return unavailable("DB_ACCESS");
+        case "timeout": return unavailable("DB_TIMEOUT");
+        case "network": return unavailable("DB_NETWORK");
+        case "database": return unavailable("DB_FAILURE");
+        default: return unavailable("RPC_INVALID");
+      }
+    }
     const data = result.safeParse(admission.value);
-    if (!data.success) return reply(503);
+    if (!data.success) return unavailable(admission.value === "invalid" ? "RPC_REJECTED" : "RPC_INVALID");
     if (data.data === "rate") return reply(429);
     if (typeof data.data === "object") {
       const { ticket } = data.data;
@@ -36,5 +63,5 @@ export async function submitLead(request: Request, db: Database, env: Record<str
       try { defer(async () => { await notify(db, ticket, env); }); } catch { /* Durable pending state. */ }
     }
     return reply(202);
-  } catch { return reply(503); }
+  } catch { return unavailable(exception); }
 }

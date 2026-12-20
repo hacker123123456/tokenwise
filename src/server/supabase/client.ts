@@ -15,7 +15,9 @@ const configuration = z.object({
 });
 
 export type Failure = "configuration" | "access" | "timeout" | "network" | "database" | "invalid";
-export type Result<T> = { ok: true; value: T } | { ok: false; error: Failure };
+type AdmissionDetail = "URL_INVALID" | "KEY_INVALID" | "URL_AND_KEY_INVALID" | "INVALID_JSON"
+  | `HTTP_${number}`;
+export type Result<T> = { ok: true; value: T } | { ok: false; error: Failure; detail?: AdmissionDetail };
 type Operation = "tw_save_report" | "tw_read_report" | "tw_publish_report" | "tw_shared_report"
   | "tw_admit_lead" | "tw_claim_lead" | "tw_finish_lead" | "tw_admit_ai" | "tw_settle";
 
@@ -23,7 +25,16 @@ type Operation = "tw_save_report" | "tw_read_report" | "tw_publish_report" | "tw
 export function connect(env: unknown, transport = fetch) {
   const parsed = configuration.safeParse(env);
   async function request(operation?: Operation, args?: object): Promise<Result<unknown>> {
-    if (!parsed.success) return { ok: false, error: "configuration" };
+    // Only lead admission needs finer diagnostics. Never include upstream text or Zod issues.
+    const admission = operation === "tw_admit_lead";
+    if (!parsed.success) {
+      if (!admission) return { ok: false, error: "configuration" };
+      const fields = parsed.error.issues.map(issue => issue.path[0]);
+      const url = fields.includes("SUPABASE_URL");
+      const key = fields.includes("SUPABASE_SERVICE_ROLE_KEY");
+      return { ok: false, error: "configuration",
+        detail: url && key ? "URL_AND_KEY_INVALID" : url ? "URL_INVALID" : "KEY_INVALID" };
+    }
     const { SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: key } = parsed.data;
     const headers: Record<string,string> = { apikey: key, "Content-Type": "application/json" };
     if (!key.startsWith("sb_secret_")) headers.Authorization = "Bearer " + key;
@@ -34,9 +45,16 @@ export function connect(env: unknown, transport = fetch) {
         method: operation ? "POST" : "GET", headers, signal, redirect: "error", cache: "no-store",
         body: operation ? JSON.stringify(args) : undefined,
       });
-      if (!response.ok) return { ok: false, error: [401,403].includes(response.status) ? "access" : "database" };
+      if (!response.ok) {
+        const error = [401,403].includes(response.status) ? "access" : "database";
+        if (!admission) return { ok: false, error };
+        return { ok: false, error, detail: `HTTP_${response.status}` };
+      }
       return { ok: true, value: await response.json() };
-    } catch {
+    } catch (error) {
+      if (admission && !signal.aborted && error instanceof SyntaxError) {
+        return { ok: false, error: "invalid", detail: "INVALID_JSON" };
+      }
       return { ok: false, error: signal.aborted ? "timeout" : "network" };
     }
   }

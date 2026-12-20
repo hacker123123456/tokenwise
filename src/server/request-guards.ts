@@ -22,17 +22,30 @@ export function sameOrigin(request: Request, env: Settings = {}) {
 // Do not infer proxy trust from any HTTP header. Only direct Vercel ingress is
 // supported in production. Development proxies must replace X-Real-IP.
 export function clientDigest(request: Request, env: Settings, feature: "AI" | "LEAD" | "SHARE") {
+  return clientIdentity(request, env, feature).digest;
+}
+
+export function clientIdentity(request: Request, env: Settings, feature: "AI" | "LEAD" | "SHARE") {
+  function reject<T extends string>(reason: T) {
+    return { digest: null, reason };
+  }
   const production = env.NODE_ENV === "production";
   const trusted = env[feature + "_TRUST_PROXY"] === "true";
-  if (!trusted) return production ? null : "0".repeat(64);
+  if (!trusted) return production ? reject("PROXY_DISABLED") : { digest: "0".repeat(64) };
   const secret = env[feature + "_HMAC_SECRET"];
-  if (!secret || secret.trim().length < 32) return null;
+  if (!secret) return reject("HMAC_MISSING");
+  if (secret.trim().length < 32) return reject("HMAC_INVALID");
   const vercel = env.VERCEL === "1";
-  if ((production || env.VERCEL) && (!vercel || env.VERCEL_ENV !== "production")) return null;
+  if (production || env.VERCEL) {
+    if (!vercel) return reject("VERCEL_FLAG_INVALID");
+    if (env.VERCEL_ENV !== "production") return reject("VERCEL_ENV_INVALID");
+  }
   const ip = request.headers.get(vercel ? "x-forwarded-for" : "x-real-ip") ?? "";
   const forwarded = request.headers.get("x-vercel-forwarded-for");
-  if (vercel && forwarded !== null && forwarded !== ip) return null;
-  if (!isIP(ip) || ip.includes("%")) return null;
+  if (vercel && forwarded !== null && forwarded !== ip) return reject("IP_CONFLICT");
+  if (!ip) return reject("IP_MISSING");
+  if (ip.includes(",")) return reject("IP_MULTIPLE");
+  if (!isIP(ip) || ip.includes("%")) return reject("IP_INVALID");
   let address = ip;
   if (isIP(ip) === 6) {
     const canonical = new URL("http://[" + ip + "]").hostname.slice(1,-1);
@@ -42,5 +55,5 @@ export function clientDigest(request: Request, env: Settings, feature: "AI" | "L
       return [pair >> 8, pair & 255];
     }).join(".") : canonical;
   }
-  return createHmac("sha256", secret).update(feature + ":" + address).digest("hex");
+  return { digest: createHmac("sha256", secret).update(feature + ":" + address).digest("hex") };
 }
